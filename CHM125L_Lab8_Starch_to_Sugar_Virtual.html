@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>CHM 125L Lab 8: From Starch to Sugar - pH & Amylase</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
 <style>
 /* Lab-bench aesthetic: teal instruments, amber heat, precise type */
 :root {
@@ -670,6 +670,333 @@ select.bad { border-color: var(--danger) !important; background: var(--danger-li
 .part-label { display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); margin-bottom: 4px; }
 .vocab dt { font-weight: 600; margin-top: 8px; }
 .vocab dd { margin-left: 0; margin-bottom: 4px; }
+
+/* Lab 8 "Wheat & Iodine" theme — distinct from Lab 9 teal/gray */
+
+:root {
+  --bg: #f3ead6;
+  --surface: #fffaf1;
+  --fg: #2a1f16;
+  --fg-muted: #6b5744;
+  --accent: #542c81;
+  --accent-hover: #3f1f64;
+  --accent-light: #f3eafc;
+  --amber: #c4841d;
+  --amber-light: #f8ecd0;
+  --success: #3d7a3c;
+  --success-light: #e8f4e4;
+  --danger: #b42318;
+  --danger-light: #fdecea;
+  --border: #e0cda8;
+  --radius: 18px;
+  --shadow: 0 6px 20px rgba(80, 45, 20, 0.08);
+  --shadow-lg: 0 12px 32px rgba(80, 45, 20, 0.12);
+  --plum: #2a1524;
+  --wheat: #e8c37a;
+  --parchment: #f3ead6;
+  font-family: 'Source Sans 3', system-ui, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1a1214;
+    --surface: #26181d;
+    --fg: #f4e8d6;
+    --fg-muted: #c4b09a;
+    --accent: #c4a3e8;
+    --accent-hover: #d4b8f0;
+    --accent-light: #3a2448;
+    --amber: #e8c37a;
+    --amber-light: #3a2c14;
+    --success: #7dca78;
+    --success-light: #1d331c;
+    --danger: #f0a8a0;
+    --danger-light: #3a1614;
+    --border: #4a3540;
+    --shadow: 0 6px 20px rgba(0,0,0,.35);
+    --shadow-lg: 0 12px 32px rgba(0,0,0,.45);
+    --plum: #140c12;
+    --wheat: #e8c37a;
+    --parchment: #1a1214;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #1a1214;
+  --surface: #26181d;
+  --fg: #f4e8d6;
+  --fg-muted: #c4b09a;
+  --accent: #c4a3e8;
+  --accent-hover: #d4b8f0;
+  --accent-light: #3a2448;
+  --amber: #e8c37a;
+  --amber-light: #3a2c14;
+  --success: #7dca78;
+  --success-light: #1d331c;
+  --danger: #f0a8a0;
+  --danger-light: #3a1614;
+  --border: #4a3540;
+  --shadow: 0 6px 20px rgba(0,0,0,.35);
+  --shadow-lg: 0 12px 32px rgba(0,0,0,.45);
+  --plum: #140c12;
+  --wheat: #e8c37a;
+  --parchment: #1a1214;
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(ellipse at 0% 0%, rgba(232,195,122,.35), transparent 52%),
+    radial-gradient(ellipse at 100% 0%, rgba(84,44,129,.10), transparent 46%);
+  color: var(--fg);
+  font-family: 'Source Sans 3', system-ui, sans-serif;
+}
+
+h1, h2, h3, .sidebar-header h2, .hero-kicker {
+  font-family: 'Source Serif 4', Georgia, serif;
+}
+h1 { font-weight: 600; letter-spacing: -0.02em; color: var(--plum); }
+h3 { font-weight: 600; }
+
+.sidebar {
+  background: var(--plum);
+  border-right: none;
+  color: #f4e8d6;
+}
+.sidebar-header {
+  border-bottom-color: rgba(232,195,122,.25);
+}
+.brand-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.brand-mark {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+}
+.sidebar-header h2 {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--wheat);
+  letter-spacing: 0;
+  text-transform: none;
+  margin: 0 0 2px;
+}
+.sidebar-header p {
+  color: #d4c0b0;
+}
+
+.nav-item {
+  margin: 3px 12px;
+  padding: 9px 14px;
+  border-left: none;
+  border-radius: 999px;
+  color: #d7c4b4;
+  font-weight: 500;
+}
+.nav-item:hover {
+  background: rgba(232,195,122,.16);
+  color: #fffaf1;
+}
+.nav-item.active {
+  color: var(--plum);
+  background: var(--wheat);
+  border-left-color: transparent;
+  font-weight: 600;
+}
+.nav-item.active .nav-dot {
+  border-color: var(--plum);
+  background: var(--plum);
+  color: var(--wheat);
+}
+.nav-item.completed .nav-dot {
+  background: #6aa35e;
+  border-color: #6aa35e;
+}
+.nav-dot {
+  border-color: rgba(232,195,122,.45);
+  color: #e8c37a;
+  font-family: 'Source Sans 3', sans-serif;
+}
+
+.progress-bar-container {
+  border-top-color: rgba(232,195,122,.25);
+}
+.progress-bar {
+  height: 7px;
+  background: rgba(232,195,122,.2);
+  border-radius: 999px;
+}
+.progress-fill {
+  background: linear-gradient(90deg, #c4841d, #542c81);
+  border-radius: 999px;
+}
+.progress-text {
+  color: #d4c0b0;
+  font-family: 'Source Sans 3', sans-serif;
+  letter-spacing: .02em;
+}
+
+.card {
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+.card-accent {
+  border-left: none;
+  border-top: 5px solid var(--amber);
+  background: linear-gradient(180deg, #fff6e4 0%, var(--surface) 48%);
+}
+.card-amber {
+  border-left: none;
+  border-top: 5px solid var(--amber);
+  background: var(--amber-light);
+}
+.card-success {
+  border-left: none;
+  border-top: 5px solid var(--success);
+}
+.card-danger {
+  border-left: none;
+  border-top: 5px solid var(--danger);
+}
+
+.btn {
+  border-radius: 999px;
+  font-weight: 600;
+  letter-spacing: .01em;
+}
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(84,44,129,.28);
+}
+.btn-secondary {
+  border-radius: 999px;
+}
+
+input[type="text"],
+input[type="number"],
+input[type="date"],
+select,
+textarea {
+  border-radius: 12px;
+  background: #fffaf1;
+  border-color: var(--border);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) input[type="text"],
+  :root:not([data-theme="light"]) input[type="number"],
+  :root:not([data-theme="light"]) input[type="date"],
+  :root:not([data-theme="light"]) select,
+  :root:not([data-theme="light"]) textarea {
+    background: #1f1418;
+  }
+}
+:root[data-theme="dark"] input[type="text"],
+:root[data-theme="dark"] input[type="number"],
+:root[data-theme="dark"] input[type="date"],
+:root[data-theme="dark"] select,
+:root[data-theme="dark"] textarea {
+  background: #1f1418;
+}
+
+.equation-box {
+  border: 2px dashed var(--amber);
+  border-radius: 16px;
+  background: var(--amber-light);
+}
+.part-label { color: var(--accent); }
+.recipe-table th { background: var(--amber-light); }
+
+.hamburger {
+  border-radius: 12px;
+  background: var(--plum);
+  color: var(--wheat);
+  border-color: var(--wheat);
+}
+
+/* —— Welcome hero —— */
+.hero {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 20px 28px;
+  align-items: center;
+  background:
+    radial-gradient(ellipse at 85% 20%, rgba(232,195,122,.28), transparent 50%),
+    linear-gradient(135deg, #2a1524 0%, #4a2248 46%, #7a3e1c 100%);
+  color: #fffaf1;
+  border-radius: 24px;
+  padding: 32px 36px;
+  margin: 0 0 28px;
+  overflow: hidden;
+  box-shadow: var(--shadow-lg);
+}
+.hero-kicker {
+  margin: 0 0 10px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--wheat);
+  font-family: 'Source Sans 3', sans-serif;
+}
+.hero h1 {
+  color: #fffaf1;
+  font-size: clamp(28px, 4vw, 40px);
+  font-weight: 600;
+  margin: 0 0 10px;
+  line-height: 1.15;
+}
+.hero .subtitle {
+  color: #f0d9b5;
+  margin: 0;
+  font-size: 16px;
+}
+.hero-art {
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+}
+.hero-art svg {
+  width: 100%;
+  max-width: 380px;
+  height: auto;
+  display: block;
+}
+.hero-tagline {
+  margin: 14px 0 0;
+  font-size: 14px;
+  color: #f0d9b5;
+  max-width: 36em;
+}
+
+@media (max-width: 860px) {
+  .hero {
+    grid-template-columns: 1fr;
+    padding: 24px 22px;
+  }
+  .hero-art { order: -1; }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .card-accent {
+    background: linear-gradient(180deg, #3a2c14 0%, var(--surface) 55%);
+  }
+  :root:not([data-theme="light"]) h1 { color: var(--wheat); }
+}
+:root[data-theme="dark"] .card-accent {
+  background: linear-gradient(180deg, #3a2c14 0%, var(--surface) 55%);
+}
+:root[data-theme="dark"] h1 { color: var(--wheat); }
+:root[data-theme="dark"] .hero h1 { color: #fffaf1; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .hero h1 { color: #fffaf1; }
+}
 </style>
 </head>
 <body>
@@ -679,8 +1006,19 @@ select.bad { border-color: var(--danger) !important; background: var(--danger-li
 <div class="app">
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-header">
-      <h2>CHM-125L</h2>
-      <p>Lab 8: From Starch to Sugar</p>
+      <div class="brand-row">
+        <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+          <rect x="1" y="1" width="38" height="38" rx="10" fill="#3b1d3f"/>
+          <path d="M13 10h14l-1.6 18.2A3.2 3.2 0 0 1 22.2 31h-4.4a3.2 3.2 0 0 1-3.2-2.8L13 10z" fill="none" stroke="#e8c37a" stroke-width="1.6" stroke-linejoin="round"/>
+          <ellipse cx="20" cy="14.5" rx="6.2" ry="2" fill="#e8c37a" opacity=".85"/>
+          <circle cx="17.5" cy="22" r="2.1" fill="#f0d24a"/>
+          <circle cx="22.6" cy="24.4" r="2.4" fill="#4c1d95"/>
+        </svg>
+        <div>
+          <h2>CHM-125L</h2>
+          <p>Lab 8: From Starch to Sugar</p>
+        </div>
+      </div>
     </div>
     <ul class="nav-list" id="navList">
       <li class="nav-item active" data-section="welcome" onclick="goToSection('welcome')"><span class="nav-dot">1</span> Welcome</li>
@@ -700,8 +1038,49 @@ select.bad { border-color: var(--danger) !important; background: var(--danger-li
   <main class="main">
 
     <section class="section active" id="welcome">
-      <h1>CHM 125L Lab 8: From Starch to Sugar - pH & Amylase</h1>
-      <p class="subtitle">Virtual Lab — Life Chemistry Laboratory</p>
+      <div class="hero">
+        <div class="hero-copy">
+          <p class="hero-kicker">CHM 125L &middot; Lab 8</p>
+          <h1>From Starch to Sugar</h1>
+          <p class="subtitle">pH & Salivary Amylase &middot; Virtual Lab</p>
+          <p class="hero-tagline">Watch amylase break a starch chain, then follow the change with the iodine (IKI) test across different pH conditions.</p>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <svg viewBox="0 0 330 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Starch chain being cleaved by amylase, with IKI color spots">
+            <text x="14" y="22" fill="#e8c37a" font-size="11" font-family="Source Sans 3, sans-serif" letter-spacing="1.4" font-weight="600">STARCH CHAIN</text>
+            <!-- glycosidic links -->
+            <line x1="55" y1="78" x2="67" y2="78" stroke="#e8c37a" stroke-width="3.5" stroke-linecap="round"/>
+            <line x1="103" y1="78" x2="115" y2="78" stroke="#e8c37a" stroke-width="3.5" stroke-linecap="round"/>
+            <!-- broken bond -->
+            <line x1="151" y1="78" x2="162" y2="70" stroke="#e8c37a" stroke-width="3" stroke-linecap="round"/>
+            <line x1="185" y1="86" x2="197" y2="78" stroke="#e8c37a" stroke-width="3" stroke-linecap="round"/>
+            <line x1="219" y1="78" x2="231" y2="78" stroke="#e8c37a" stroke-width="3.5" stroke-linecap="round"/>
+            <!-- glucose rings -->
+            <polygon points="55.1,89.0 36.0,100.0 16.9,89.0 16.9,67.0 36.0,56.0 55.1,67.0" fill="#f0d9a0" stroke="#e8c37a" stroke-width="2"/>
+            <polygon points="103.1,89.0 84.0,100.0 64.9,89.0 64.9,67.0 84.0,56.0 103.1,67.0" fill="#f0d9a0" stroke="#e8c37a" stroke-width="2"/>
+            <polygon points="151.1,89.0 132.0,100.0 112.9,89.0 112.9,67.0 132.0,56.0 151.1,67.0" fill="#f0d9a0" stroke="#e8c37a" stroke-width="2"/>
+            <polygon points="219.1,89.0 200.0,100.0 180.9,89.0 180.9,67.0 200.0,56.0 219.1,67.0" fill="#f0d9a0" stroke="#e8c37a" stroke-width="2"/>
+            <polygon points="267.1,89.0 248.0,100.0 228.9,89.0 228.9,67.0 248.0,56.0 267.1,67.0" fill="#f0d9a0" stroke="#e8c37a" stroke-width="2"/>
+            <!-- enzyme -->
+            <ellipse cx="174" cy="96" rx="28" ry="20" fill="#7b4aa8" opacity=".95"/>
+            <ellipse cx="168" cy="90" rx="14" ry="10" fill="#9b6cc4" opacity=".7"/>
+            <text x="174" y="132" text-anchor="middle" fill="#e8c37a" font-size="10" font-family="Source Sans 3, sans-serif" font-weight="600">amylase</text>
+            <!-- IKI spots + mini beaker -->
+            <text x="14" y="168" fill="#e8c37a" font-size="11" font-family="Source Sans 3, sans-serif" letter-spacing="1.4" font-weight="600">IKI TEST</text>
+            <!-- beaker -->
+            <path d="M268 150 h36 l-5 52 a10 10 0 0 1-10 8 h-6 a10 10 0 0 1-10-8 z" fill="none" stroke="#f4e8d6" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M273.5 178 h25.2 l-2.4 22.2 a8 8 0 0 1-8 6.6 h-4.4 a8 8 0 0 1-8-6.6 z" fill="#2a1650"/>
+            <ellipse cx="286" cy="178" rx="12.6" ry="3.2" fill="#4c1d95"/>
+            <!-- score dots -->
+            <circle cx="40" cy="188" r="14" fill="#f0d24a" stroke="#f4e8d6" stroke-width="1.2"/>
+            <circle cx="80" cy="188" r="14" fill="#9b6cc4" stroke="#f4e8d6" stroke-width="1.2"/>
+            <circle cx="120" cy="188" r="14" fill="#1a1028" stroke="#f4e8d6" stroke-width="1.2"/>
+            <text x="40" y="214" text-anchor="middle" fill="#f0d9b5" font-size="9" font-family="Source Sans 3, sans-serif">0</text>
+            <text x="80" y="214" text-anchor="middle" fill="#f0d9b5" font-size="9" font-family="Source Sans 3, sans-serif">2</text>
+            <text x="120" y="214" text-anchor="middle" fill="#f0d9b5" font-size="9" font-family="Source Sans 3, sans-serif">4</text>
+          </svg>
+        </div>
+      </div>
 
       <div class="card card-accent">
         <h3 style="margin-top:0">Purpose</h3>
@@ -2103,7 +2482,7 @@ function generatePDF(){
   const name = $('studentName').value.trim() || 'Not provided';
   const section = $('labSection').value || 'Not provided';
   const date = $('labDate').value || 'Not provided';
-  const TEAL = [10,126,140];
+  const TEAL = [84,44,129];
   let y = 20;
   const lm = 20, pw = 170;
 
