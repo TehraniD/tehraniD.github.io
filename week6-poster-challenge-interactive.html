@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Week 6 Poster Challenge — Interactive</title>
+<style>
+:root {
+  --bg: #0f172a;
+  --card: #1e293b;
+  --accent: #38bdf8;
+  --accent2: #a78bfa;
+  --success: #34d399;
+  --warn: #fbbf24;
+  --danger: #f87171;
+  --text: #e2e8f0;
+  --muted: #94a3b8;
+  --border: #334155;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  min-height: 100vh;
+}
+header {
+  background: linear-gradient(135deg, #0ea5e9, #8b5cf6);
+  padding: 1.5rem 1rem;
+  text-align: center;
+}
+header h1 { font-size: 1.6rem; font-weight: 700; }
+header p { opacity: 0.9; font-size: 0.95rem; margin-top: 0.25rem; }
+.nav {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 1rem;
+  background: #0c1222;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.nav button {
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: 0.6rem 1.4rem;
+  border-radius: 999px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+.nav button.active {
+  background: var(--accent);
+  color: #0f172a;
+  border-color: var(--accent);
+}
+main { max-width: 1100px; margin: 0 auto; padding: 1rem; }
+.section { display: none; }
+.section.active { display: block; }
+h2 { font-size: 1.4rem; margin: 1.2rem 0 0.6rem; color: var(--accent); }
+h3 { font-size: 1.1rem; margin: 1rem 0 0.4rem; }
+.visual-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1rem;
+  margin: 1rem 0;
+}
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem;
+  transition: transform 0.2s;
+}
+.card:hover { transform: translateY(-2px); }
+.card h4 { margin-bottom: 0.5rem; font-size: 1rem; }
+.wheel {
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  margin: 0.5rem auto;
+  position: relative;
+  background: conic-gradient(
+    #38bdf8 0% 28%,
+    #0ea5e9 28% 57%,
+    #0284c7 57% 85%,
+    #a78bfa 85% 100%
+  );
+  box-shadow: 0 0 0 8px #1e293b, 0 0 0 10px #334155;
+  cursor: pointer;
+}
+.wheel-label {
+  position: absolute;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #0f172a;
+  text-align: center;
+  width: 60px;
+}
+.pmat, .meiosis {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding: 0.5rem 0;
+}
+.stage {
+  min-width: 110px;
+  background: #0c1222;
+  border-radius: 8px;
+  padding: 0.6rem;
+  text-align: center;
+  font-size: 0.8rem;
+  border: 1px solid var(--border);
+  cursor: pointer;
+}
+.stage.active-stage { border-color: var(--accent); background: #164e63; }
+.chromosome {
+  display: inline-block;
+  width: 12px;
+  height: 28px;
+  background: #f472b6;
+  border-radius: 6px;
+  margin: 2px;
+  position: relative;
+}
+.chromosome::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  background: #0f172a;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+.chromosome.blue { background: #60a5fa; }
+.chromosome.green { background: #34d399; }
+.homolog {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin: 0.5rem 0;
+}
+.qcard {
+  background: #0c1222;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.8rem;
+  margin: 0.5rem 0;
+  cursor: pointer;
+  position: relative;
+  min-height: 70px;
+}
+.qcard .q { font-weight: 600; }
+.qcard .a {
+  margin-top: 0.5rem;
+  color: var(--success);
+  display: none;
+  font-size: 0.95rem;
+}
+.qcard.revealed .a { display: block; }
+.qcard .hint { font-size: 0.75rem; color: var(--muted); margin-top: 0.25rem; }
+.cancer-box {
+  background: #1c1917;
+  border-left: 4px solid var(--warn);
+  padding: 0.6rem 0.8rem;
+  margin: 0.4rem 0;
+  border-radius: 0 6px 6px 0;
+  font-size: 0.9rem;
+}
+.hela {
+  background: #1e1b4b;
+  border-left-color: var(--accent2);
+}
+.footer-note {
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin: 2rem 0 1rem;
+}
+.outcome {
+  background: #064e3b;
+  border-radius: 8px;
+  padding: 0.6rem;
+  text-align: center;
+  font-weight: 600;
+  margin-top: 0.5rem;
+}
+button.toggle {
+  background: var(--accent2);
+  color: #0f172a;
+  border: none;
+  padding: 0.4rem 0.8rem;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 0.85rem;
+  margin-top: 0.4rem;
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Week 6 Poster Challenge</h1>
+  <p>Interactive Study Version — Cell Cycle, Mitosis & Meiosis</p>
+</header>
+
+<nav class="nav">
+  <button id="btn1" class="active" onclick="show('g1')">Group 1: Cell Cycle & Mitosis</button>
+  <button id="btn2" onclick="show('g2')">Group 2: Meiosis & Variation</button>
+</nav>
+
+<main>
+  <!-- GROUP 1 -->
+  <section id="g1" class="section active">
+    <h2>Group 1 — The Cell Cycle & Mitosis</h2>
+    <p style="color:var(--muted); margin-bottom:1rem;">Click the wheel sectors or PMAT stages. Click any question card to reveal the answer.</p>
+
+    <div class="visual-grid">
+      <div class="card">
+        <h4>Cell-cycle wheel (≈85% Interphase / 15% M phase)</h4>
+        <div class="wheel" onclick="highlightWheel(event)">
+          <div class="wheel-label" style="top:30%; left:15%;">G1<br>grows</div>
+          <div class="wheel-label" style="top:55%; left:25%;">S<br>DNA</div>
+          <div class="wheel-label" style="top:40%; right:10%;">G2<br>prep</div>
+          <div class="wheel-label" style="bottom:12%; left:42%; color:#fff;">M</div>
+        </div>
+        <p style="text-align:center; font-size:0.85rem; color:var(--muted);">Click anywhere on the wheel</p>
+      </div>
+
+      <div class="card">
+        <h4>PMAT Strip</h4>
+        <div class="pmat">
+          <div class="stage" onclick="activateStage(this)">
+            <strong>Prophase</strong><br>
+            <div class="chromosome"></div><div class="chromosome"></div><br>
+            chromosomes condense
+          </div>
+          <div class="stage" onclick="activateStage(this)">
+            <strong>Metaphase</strong><br>
+            <div class="chromosome"></div><div class="chromosome"></div><div class="chromosome"></div><br>
+            line up on equator
+          </div>
+          <div class="stage" onclick="activateStage(this)">
+            <strong>Anaphase</strong><br>
+            <div class="chromosome"></div> ← → <div class="chromosome"></div><br>
+            sisters move APART
+          </div>
+          <div class="stage" onclick="activateStage(this)">
+            <strong>Telophase</strong><br>
+            two nuclei reform
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h4>Homolog Pair Model</h4>
+        <div class="homolog">
+          <div>
+            <div class="chromosome"></div><div class="chromosome"></div>
+            <div style="font-size:0.75rem;">Maternal</div>
+          </div>
+          <div>
+            <div class="chromosome blue"></div><div class="chromosome blue"></div>
+            <div style="font-size:0.75rem;">Paternal</div>
+          </div>
+        </div>
+        <p style="text-align:center; font-size:0.85rem;">Same length, shape & genes — different alleles possible</p>
+      </div>
+
+      <div class="card">
+        <h4>Cytokinesis</h4>
+        <div style="text-align:center; font-size:2.5rem; letter-spacing:-2px;">8</div>
+        <p style="text-align:center; font-size:0.85rem;">Cleavage furrow → two cells</p>
+        <div class="outcome">1 diploid cell → 2 diploid, genetically identical cells<br>for growth, repair, replacement</div>
+      </div>
+    </div>
+
+    <h3>Practice Questions (click to reveal)</h3>
+    <div id="g1-questions"></div>
+  </section>
+
+  <!-- GROUP 2 -->
+  <section id="g2" class="section">
+    <h2>Group 2 — Meiosis, Variation & When Division Goes Wrong</h2>
+    <p style="color:var(--muted); margin-bottom:1rem;">Explore stages and click questions. Crossing-over tips can be “swapped” by clicking.</p>
+
+    <div class="visual-grid">
+      <div class="card">
+        <h4>Meiosis I — “Pairs Part”</h4>
+        <div class="meiosis">
+          <div class="stage" onclick="activateStage(this)">
+            <strong>Prophase I</strong><br>
+            homologs pair + swap tips<br>
+            <div class="chromosome"></div><div class="chromosome blue"></div>
+          </div>
+          <div class="stage" onclick="activateStage(this)">
+            <strong>Metaphase I</strong><br>
+            pairs in TWO rows
+          </div>
+          <div class="stage" onclick="activateStage(this)">
+            <strong>Anaphase I</strong><br>
+            homologs separate<br>
+            (sisters still together)
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h4>Meiosis II — “Sisters Split”</h4>
+        <div class="meiosis">
+          <div class="stage">Sisters finally separate</div>
+          <div class="stage">
+            <strong>Four cells</strong><br>
+            haploid, genetically varied
+          </div>
+        </div>
+        <div class="outcome" style="background:#4c1d95;">n, n, n, n</div>
+      </div>
+
+      <div class="card">
+        <h4>Crossing-over Zoom</h4>
+        <div id="crossover" style="text-align:center; cursor:pointer;" onclick="swapTips()">
+          <div style="display:inline-flex; gap:4px; align-items:flex-end;">
+            <div class="chromosome" style="height:40px; background:linear-gradient(#f472b6 70%, #60a5fa 70%);"></div>
+            <div class="chromosome blue" style="height:40px; background:linear-gradient(#60a5fa 70%, #f472b6 70%);"></div>
+          </div>
+          <p style="font-size:0.8rem; margin-top:0.4rem;">Click to swap colored tips</p>
+          <p style="font-size:0.85rem; color:var(--success);">creates new combinations of alleles = genetic variation</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h4>Nondisjunction Mini-panel</h4>
+        <p style="text-align:center; font-size:0.9rem;">Meiosis I products with unequal chromosome numbers</p>
+        <div style="text-align:center; margin:0.5rem 0;">
+          <span style="background:#7f1d1d; padding:0.3rem 0.6rem; border-radius:6px;">n+1</span>
+          &nbsp;&nbsp;
+          <span style="background:#7f1d1d; padding:0.3rem 0.6rem; border-radius:6px;">n−1</span>
+        </div>
+        <p style="text-align:center; font-weight:600;">nondisjunction = non-separation</p>
+      </div>
+
+      <div class="card">
+        <h4>Cancer Corner</h4>
+        <div class="cancer-box"><strong>Tumor</strong> — mass of abnormally dividing cells</div>
+        <div class="cancer-box"><strong>Benign</strong> — stays put (e.g., wart)</div>
+        <div class="cancer-box"><strong>Malignant</strong> — uncontrollable growth</div>
+        <div class="cancer-box"><strong>Oncogene</strong> — gene that inappropriately switches mitosis ON</div>
+        <div class="cancer-box hela"><strong>HeLa fact</strong> — cancer cells that never stop dividing — still used in research, including vaccine development</div>
+      </div>
+    </div>
+
+    <h3>Practice Questions (click to reveal)</h3>
+    <div id="g2-questions"></div>
+  </section>
+</main>
+
+<div class="footer-note">
+  Interactive study tool based on the Week 6 Poster Challenge assignment.<br>
+  Answers match the official key. Built for educational use.
+</div>
+
+<script>
+const g1qs = [
+  {q: "Stage where a typical cell spends most of its life", a: "Interphase", glue: "cell-cycle wheel"},
+  {q: "Exact phase when DNA is replicated", a: "S phase (synthesis)", glue: "wheel — S phase"},
+  {q: "Chronological order of the cell cycle and mitosis", a: "Interphase (G1 → S → G2) → Prophase → Metaphase → Anaphase → Telophase (cytokinesis splits the cells)", glue: "wheel + PMAT strip"},
+  {q: "Name of the two identical copies of one chromosome", a: "Sister chromatids", glue: "chromosome model"},
+  {q: "Structure that holds sister chromatids together", a: "Centromere", glue: "chromosome model"},
+  {q: "Single-round asexual division making identical diploid cells", a: "Mitosis — growth, repair, replacement", glue: "outcome box"},
+  {q: "Exact output of one diploid cell completing mitosis", a: "Two genetically identical diploid cells (2n; 46 chromosomes in humans)", glue: "outcome box"},
+  {q: "Mitotic stage where chromosomes line up at the equator", a: "Metaphase", glue: "metaphase panel"},
+  {q: "Final stage of mitosis", a: "Telophase (cytokinesis then physically separates the two cells)", glue: "telophase panel"},
+  {q: "What are homologous chromosomes? (same length, shape, and genes — one from each parent)", a: "A maternal-paternal chromosome pair with the same length, shape, and genes (same genes at the same loci, possibly different alleles)", glue: "homolog pair model"}
+];
+
+const g2qs = [
+  {q: "Sexual-reproduction division with genetically different gametes due to crossing over", a: "Meiosis", glue: "meiosis II outcome"},
+  {q: "Ploidy term for one chromosome set", a: "Haploid (n; 23 in humans)", glue: "haploid label"},
+  {q: "Daughter-cell chromosome count after meiosis vs. parent", a: "Half the parent cell’s number", glue: "four-cell outcome"},
+  {q: "Event in Prophase I but NOT Prophase II", a: "Crossing over (homologous chromosomes pairing and swapping DNA segments)", glue: "crossing-over zoom"},
+  {q: "Primary purpose of crossing over", a: "Genetic variation — new combinations of alleles", glue: "crossing-over zoom"},
+  {q: "Phase where homologous pairs line up in two rows", a: "Metaphase I", glue: "metaphase I panel"},
+  {q: "Cause of unequal chromosome numbers after Meiosis I", a: "Nondisjunction (failure of chromosomes to separate properly)", glue: "nondisjunction panel"},
+  {q: "A diploid cell has how many times the chromosomes of a haploid cell?", a: "2 (twice as many)", glue: "four-cell outcome"},
+  {q: "Mass of abnormally dividing cells", a: "Tumor", glue: "cancer corner"},
+  {q: "Gene that inappropriately stimulates mitosis", a: "Oncogene", glue: "cancer corner"},
+  {q: "Tumor type exemplified by warts", a: "Benign — stays localized, does not invade or spread", glue: "cancer corner"},
+  {q: "Defining characteristic of malignant cells", a: "Uncontrollable growth/division (may invade and spread)", glue: "cancer corner"},
+  {q: "Biological cell type of HeLa cells", a: "Cancer cells (from a patient’s cervical tumor)", glue: "HeLa fact box"},
+  {q: "Why HeLa cells are essential for research", a: "They divide continuously/are “immortal,” allowing repeated use in research such as vaccine development", glue: "HeLa fact box"}
+];
+
+function renderQuestions(containerId, data) {
+  const el = document.getElementById(containerId);
+  el.innerHTML = data.map((item, i) => `
+    <div class="qcard" onclick="this.classList.toggle('revealed')">
+      <div class="q">${item.q}</div>
+      <div class="a">${item.a}</div>
+      <div class="hint">Glue by: ${item.glue} · click to reveal</div>
+    </div>
+  `).join("");
+}
+
+function show(id) {
+  document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+  document.querySelectorAll(".nav button").forEach(b => b.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  document.getElementById(id === "g1" ? "btn1" : "btn2").classList.add("active");
+}
+
+function activateStage(el) {
+  el.parentElement.querySelectorAll(".stage").forEach(s => s.classList.remove("active-stage"));
+  el.classList.add("active-stage");
+}
+
+function highlightWheel() {
+  // simple visual feedback
+  const w = document.querySelector(".wheel");
+  w.style.transform = "scale(1.05)";
+  setTimeout(() => w.style.transform = "scale(1)", 200);
+}
+
+function swapTips() {
+  const bars = document.querySelectorAll("#crossover .chromosome");
+  bars.forEach(b => {
+    const bg = b.style.background;
+    if (bg.includes("f472b6")) {
+      b.style.background = bg.replace("#f472b6 70%, #60a5fa", "#60a5fa 70%, #f472b6");
+    } else {
+      b.style.background = bg.replace("#60a5fa 70%, #f472b6", "#f472b6 70%, #60a5fa");
+    }
+  });
+}
+
+renderQuestions("g1-questions", g1qs);
+renderQuestions("g2-questions", g2qs);
+</script>
+</body>
+</html>
