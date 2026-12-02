@@ -114,6 +114,7 @@
 - `Patho_Week2_Study_Guide_Enhanced.html` — Patho W2 Enhanced | analogies, memory hooks, labs, nursing considerations, 10 NCLEX Qs (~9500 tok)
 - `Patho_Week6_Interactive_Guide.html` — Patho W6 | Interactive Study Guide; 5 tabs (Vitals & Endocrine, Diabetes, Neuro, Renal, 15-Q Quiz), 6 SVG flow diagrams, flip cards, quick checks (~30000 tok)
 - `Patho_Week6_Jeopardy.html` — HCR-240 Week 6 Jeopardy! (~8035 tok)
+- `Patho_Week6_Call_the_Case.html` — HCR-240 Week 6 class case game; 30 original cases in 6 rounds (DI/SIADH/diabetes, Cushing syndrome vs triad, neuro, nephrotic vs nephritic, pre/intra/post-renal, incontinence), answers embedded, 2-4 team scoreboard (~9500 tok)
 - `patho-final-fun-jam_v1 copy.html` — PATHO FINAL FUN JAM | tehranilabs.org (~18683 tok)
 - `QUALITY_ASSURANCE_REPORT.md` — 🔍 Quality Assurance Report (~2818 tok)
 - `Research_Prompts_Cheatsheet.html` — AI Research Prompt Cheat Sheet (~2898 tok)

@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Call the Case</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap">
+<style>
+/* Layout: projector-first game board. Wide: case on the left, team scoreboard rail on the right; narrow: stacked. Round colors borrow from urine dipstick pads. */
+:root {
+  --bg: #EDF1F4;
+  --surface: #FFFFFF;
+  --surface-2: #F6F8FA;
+  --ink: #13233A;
+  --muted: #56667B;
+  --line: #CFD8E1;
+  --focus: #2F55D4;
+  --ok: #1B7F45; --ok-bg: #E1F3E8;
+  --no: #B3302A; --no-bg: #FBE6E4;
+  --r1: #D9A20B; --r2: #B8407A; --r3: #4C5FD5; --r4: #0F8B8D; --r5: #6E8F14; --r6: #D2642B;
+  --t1: #0F8B8D; --t2: #C98A00; --t3: #7B4FD0; --t4: #D2642B;
+  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0E1621; --surface: #172231; --surface-2: #1D2A3B; --ink: #EAF0F6; --muted: #A0AFC2; --line: #2C3A4D; --focus: #8EA6FF;
+  --ok: #4CC883; --ok-bg: #143224; --no: #F2766C; --no-bg: #3A1D1C;
+  --r1: #F2C230; --r2: #E07AAE; --r3: #8C9BFF; --r4: #3CC4C4; --r5: #A6C944; --r6: #F28A55;
+  --t1: #3CC4C4; --t2: #F2C230; --t3: #AE8BFF; --t4: #F28A55;
+  color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0E1621; --surface: #172231; --surface-2: #1D2A3B; --ink: #EAF0F6; --muted: #A0AFC2; --line: #2C3A4D; --focus: #8EA6FF;
+  --ok: #4CC883; --ok-bg: #143224; --no: #F2766C; --no-bg: #3A1D1C;
+  --r1: #F2C230; --r2: #E07AAE; --r3: #8C9BFF; --r4: #3CC4C4; --r5: #A6C944; --r6: #F28A55;
+  --t1: #3CC4C4; --t2: #F2C230; --t3: #AE8BFF; --t4: #F28A55;
+  color-scheme: dark }
+
+* { box-sizing: border-box }
+html, body { min-height: 100% }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 18px; line-height: 1.45; }
+#app { max-width: 1500px; margin: 0 auto; padding-block: 20px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+h1, h2, h3 { font-family: var(--display); margin: 0; text-wrap: balance; }
+.eyebrow { font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+.btn { border: 2px solid var(--line); background: var(--surface); border-radius: 10px; padding: .55em 1em; font-weight: 700; }
+.btn:hover { border-color: var(--ink); }
+.btn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.btn.ghost { background: transparent; }
+.btn[disabled] { opacity: .4; cursor: default; }
+
+/* Home */
+.home-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px 32px; margin-bottom: 24px; }
+.home-head h1 { font-size: clamp(2.6rem, 7vw, 5.2rem); font-weight: 800; line-height: .95; letter-spacing: -.02em; }
+.strip { display: flex; gap: 6px; margin-top: 14px; }
+.strip span { width: 34px; height: 14px; border-radius: 3px; }
+.home-grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 24px; align-items: start; }
+.rounds { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.round-card { text-align: left; background: var(--surface); border: 2px solid var(--line); border-radius: 14px; padding: 18px 18px 16px; display: grid; gap: 6px; position: relative; min-width: 0; }
+.round-card:hover { border-color: var(--ink); }
+.round-card .pad { width: 46px; height: 18px; border-radius: 4px; }
+.round-card h3 { font-size: 1.45rem; font-weight: 800; }
+.round-card .sub { color: var(--muted); font-size: 1rem; }
+.round-card .done { position: absolute; top: 14px; right: 16px; font-size: .85rem; font-weight: 700; color: var(--ok); }
+.panel { background: var(--surface); border: 2px solid var(--line); border-radius: 14px; padding: 18px; display: grid; gap: 14px; }
+.seg { display: flex; gap: 6px; }
+.seg button { flex: 1; border: 2px solid var(--line); background: var(--surface-2); border-radius: 8px; padding: .4em; font-weight: 700; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.team-row { display: flex; align-items: center; gap: 10px; }
+.team-row .dot { width: 14px; height: 14px; border-radius: 50%; flex: none; }
+.team-row input { flex: 1; min-width: 0; font: inherit; font-weight: 700; padding: .4em .6em; border: 2px solid var(--line); border-radius: 8px; background: var(--surface-2); color: var(--ink); }
+.how { color: var(--muted); font-size: .95rem; margin: 0; padding-left: 1.1em; display: grid; gap: 4px; }
+kbd { font-family: var(--body); font-size: .85em; border: 1.5px solid var(--line); border-bottom-width: 3px; border-radius: 5px; padding: 0 .35em; background: var(--surface-2); }
+
+/* Play */
+.play { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 24px; align-items: start; }
+.topbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-bottom: 16px; }
+.topbar .title { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.topbar .title .pad { width: 40px; height: 16px; border-radius: 4px; flex: none; }
+.topbar h2 { font-size: clamp(1.5rem, 3vw, 2.2rem); font-weight: 800; }
+.dots { display: flex; gap: 6px; margin-left: auto; }
+.dots span { width: 26px; height: 10px; border-radius: 3px; background: var(--line); }
+.dots span.seen { background: var(--muted); }
+.dots span.now { background: var(--ink); }
+.case { background: var(--surface); border: 2px solid var(--line); border-radius: 18px; padding: clamp(20px, 3vw, 36px); display: grid; gap: 22px; }
+.case-label { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.vignette { font-size: clamp(1.35rem, 2.6vw, 2.15rem); line-height: 1.35; margin: 0; max-width: 46ch; }
+.vignette b { font-variant-numeric: tabular-nums; background: var(--surface-2); padding: 0 .2em; border-radius: 4px; }
+.prompt { font-family: var(--display); font-weight: 600; font-size: clamp(1.05rem, 1.8vw, 1.35rem); color: var(--muted); margin: -8px 0 0; }
+.opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.opt { display: flex; align-items: center; gap: 14px; text-align: left; background: var(--surface-2); border: 3px solid var(--line); border-radius: 14px; padding: 16px 18px; font-size: clamp(1.15rem, 2vw, 1.6rem); font-weight: 700; min-height: 76px; transition: transform .12s ease, border-color .12s ease; }
+.opt:hover:not([disabled]) { border-color: var(--ink); transform: translateY(-2px); }
+.opt .key { flex: none; width: 1.8em; height: 1.8em; display: grid; place-items: center; border-radius: 8px; background: var(--surface); border: 2px solid var(--line); font-size: .8em; }
+.opt[disabled] { cursor: default; }
+.opt.correct { background: var(--ok-bg); border-color: var(--ok); }
+.opt.correct .key { background: var(--ok); border-color: var(--ok); color: var(--surface); }
+.opt.wrong { background: var(--no-bg); border-color: var(--no); }
+.opt.wrong .key { background: var(--no); border-color: var(--no); color: var(--surface); }
+.opt.dim { opacity: .45; }
+.reveal { border-radius: 14px; padding: 18px 20px; display: grid; gap: 8px; border: 3px solid var(--ok); background: var(--ok-bg); animation: pop .28s ease-out; }
+.reveal.miss { border-color: var(--no); background: var(--no-bg); }
+.reveal h3 { font-size: clamp(1.35rem, 2.4vw, 1.9rem); font-weight: 800; }
+.reveal p { margin: 0; font-size: clamp(1.05rem, 1.7vw, 1.3rem); }
+.reveal .lbl { font-weight: 700; }
+@keyframes pop { from { transform: scale(.97); opacity: .3 } to { transform: none; opacity: 1 } }
+.award { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.award .eyebrow { margin-right: 4px; }
+.award button { border: 2px solid var(--tc); background: var(--surface); color: var(--ink); border-radius: 999px; padding: .35em .9em; font-weight: 700; }
+.award button[aria-pressed="true"] { background: var(--tc); color: var(--surface); }
+.controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.controls .spacer { flex: 1; }
+.timer { font-variant-numeric: tabular-nums; min-width: 5.5em; }
+.timer.low { border-color: var(--no); color: var(--no); }
+
+/* Scoreboard */
+.board { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px); display: grid; gap: 10px; }
+.board h3 { font-size: 1.2rem; font-weight: 800; }
+.score { display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; background: var(--surface); border: 2px solid var(--line); border-radius: 12px; padding: 12px 12px 10px 0; overflow: hidden; }
+.score .bar { grid-row: span 2; align-self: stretch; background: var(--tc); margin: -12px 0 -10px; }
+.score .nm { font-weight: 700; font-size: 1.1rem; overflow-wrap: anywhere; }
+.score .pts { font-family: var(--display); font-weight: 800; font-size: 2.4rem; line-height: 1; font-variant-numeric: tabular-nums; grid-row: span 2; }
+.score .adj { display: flex; gap: 6px; }
+.score .adj button { border: 1.5px solid var(--line); background: var(--surface-2); border-radius: 6px; width: 2em; height: 1.7em; font-weight: 700; line-height: 1; }
+.score.lead { border-color: var(--tc); }
+.flash { animation: flash .5s ease-out; }
+@keyframes flash { 0% { transform: scale(1.06) } 100% { transform: none } }
+
+/* Round end / final */
+.end { background: var(--surface); border: 2px solid var(--line); border-radius: 18px; padding: clamp(24px, 4vw, 48px); display: grid; gap: 20px; justify-items: start; }
+.end h2 { font-size: clamp(2rem, 5vw, 3.6rem); font-weight: 800; }
+.podium { display: grid; gap: 10px; width: 100%; max-width: 640px; }
+.podium .row { display: grid; grid-template-columns: 2.2em minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 12px; border: 2px solid var(--line); background: var(--surface-2); font-size: 1.3rem; font-weight: 700; }
+.podium .row:first-child { border-color: var(--tc); font-size: 1.6rem; }
+.podium .rank { font-family: var(--display); font-weight: 800; color: var(--muted); }
+.podium .pts { font-family: var(--display); font-weight: 800; font-variant-numeric: tabular-nums; }
+.recap { margin: 0; padding-left: 1.1em; display: grid; gap: 6px; font-size: 1.1rem; max-width: 70ch; }
+
+@media (max-width: 900px) {
+  .home-grid, .play { grid-template-columns: minmax(0, 1fr); }
+  .board { position: static; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+  .board h3 { grid-column: 1 / -1; }
+  .dots { margin-left: 0; }
+}
+@media print { .reveal, .flash { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div id="app" aria-live="polite"></div>
+
+<script>
+const ROUNDS = [
+  { id: "water", name: "Water & Sugar", topic: "DI vs SIADH vs diabetes", color: "var(--r1)",
+    prompt: "Where is the water (or the sugar) going?",
+    cases: [
+      { v: "Motorcycle crash with a head injury. Since yesterday he has put out <b>6 L</b> of pale urine and keeps begging for water. Serum Na <b>151</b>, urine specific gravity <b>1.003</b>.",
+        o: ["Central DI", "Nephrogenic DI", "SIADH"], a: 0,
+        why: "The injured brain isn't releasing ADH, so the \"save water\" button is broken. Water pours out and sodium climbs.",
+        fix: "Anticipate desmopressin and fluid replacement. Daily weights, strict I&O, urine specific gravity." },
+      { v: "Twelve years on <b>lithium</b> for bipolar disorder. Huge volumes of dilute urine and constant thirst. ADH is being released, but the kidney isn't listening.",
+        o: ["Central DI", "Nephrogenic DI", "SIADH"], a: 1,
+        why: "The kidney resists ADH. Lithium is the classic drug cause.",
+        fix: "Daily weights, strict I&O, serum sodium. Keep water within reach." },
+      { v: "Admitted with bacterial meningitis. Sodium drops to <b>124</b>, weight is up <b>1.5 kg</b>, but there's <b>no swelling</b> anywhere. Urine output is low, specific gravity <b>1.030</b>.",
+        o: ["Central DI", "SIADH", "Nephrogenic DI"], a: 1,
+        why: "ADH is stuck ON: water is kept and sodium is diluted. Weight goes up but usually no edema, because the extra water spreads through every compartment.",
+        fix: "Fluid restriction, seizure precautions, neuro checks. Correct sodium slowly." },
+      { v: "14-year-old: three weeks of nonstop thirst and peeing, eating everything, yet down <b>4 kg</b>. Glucose <b>410</b>, autoantibodies <b>positive</b>.",
+        o: ["Type 1 diabetes", "Type 2 diabetes", "Diabetes insipidus"], a: 0,
+        why: "Autoimmune destruction of beta cells: no insulin. \"Sudden Storm.\" The high glucose rules out DI.",
+        fix: "Always needs insulin. Watch for DKA." },
+      { v: "52-year-old, BMI <b>34</b>, feels fine. Routine labs: A1c <b>7.1%</b>, fasting glucose <b>138</b>. Dark, velvety skin on the back of the neck.",
+        o: ["Type 1 diabetes", "Type 2 diabetes", "Gestational diabetes"], a: 1,
+        why: "Insulin resistance. The velvety skin is acanthosis nigricans. A1c ≥6.5% and fasting ≥126 meet the cutoffs once confirmed on repeat.",
+        fix: "Lifestyle first, metformin usually first. Watch for slow-healing wounds and infections." },
+      { v: "<b>28 weeks</b> pregnant, never had diabetes before. Her glucose tolerance test comes back high.",
+        o: ["Type 1 diabetes", "Type 2 diabetes", "Gestational diabetes"], a: 2,
+        why: "Placental hormones raise insulin resistance in the 2nd and 3rd trimester. Screening is at 24–28 weeks.",
+        fix: "Check the newborn's glucose in the first hours (neonatal hypoglycemia). Mom needs long-term diabetes screening." }
+    ] },
+  { id: "cushing", name: "Cushing Showdown", topic: "Cushing syndrome vs Cushing's triad", color: "var(--r2)",
+    prompt: "Same name, different problem. Which one?",
+    cases: [
+      { v: "On <b>prednisone</b> for lupus for two years. Round moon face, a fat pad between the shoulders, purple stretch marks, glucose <b>220</b>.",
+        o: ["Cushing SYNDROME (too much cortisol)", "Cushing's TRIAD (rising ICP)"], a: 0,
+        why: "Too much cortisol. Long-term glucocorticoid therapy is the most common cause.",
+        fix: "Never stop prednisone abruptly: taper, or the suppressed adrenals can't keep up (adrenal crisis)." },
+      { v: "Fell off a ladder and hit his head. Over two hours: BP <b>132/78 → 198/64</b>, HR <b>88 → 48</b>, and his breathing is now irregular.",
+        o: ["Cushing SYNDROME (too much cortisol)", "Cushing's TRIAD (rising ICP)"], a: 1,
+        why: "High BP with a widened pulse pressure, low heart rate, irregular breathing: the brainstem is being squeezed.",
+        fix: "Late, ominous sign: notify the provider now. The earliest sign of rising ICP is a change in level of consciousness." },
+      { v: "A pituitary tumor is pumping out <b>ACTH</b>. Weight piling on around the middle, thin skin that bruises easily, BP <b>158/96</b>, HR <b>84</b>.",
+        o: ["Cushing SYNDROME (too much cortisol)", "Cushing's TRIAD (rising ICP)"], a: 0,
+        why: "Too much ACTH drives too much cortisol. This cause has its own name, Cushing's disease, and it is one cause of Cushing syndrome. The heart rate is normal, so no triad.",
+        fix: "Monitor glucose and BP, watch for infection, fall and fracture precautions." },
+      { v: "Known brain tumor that's growing. Tonight the pulse pressure keeps widening, HR has drifted down to <b>50</b>, and there are long pauses between breaths.",
+        o: ["Cushing SYNDROME (too much cortisol)", "Cushing's TRIAD (rising ICP)"], a: 1,
+        why: "Same triad, different cause: the closed box is out of room and herniation may be close.",
+        fix: "Notify immediately. Frequent neuro checks." }
+    ] },
+  { id: "neuro", name: "Mystery Patient", topic: "TIA, stroke, MS, Parkinson's, cluster", color: "var(--r3)",
+    prompt: "Name the mystery patient.",
+    cases: [
+      { v: "62-year-old: right arm went weak and speech slurred for <b>15 minutes</b>. Now completely back to normal. MRI shows <b>no infarct</b>.",
+        o: ["TIA", "Ischemic stroke", "Hemorrhagic stroke", "Multiple sclerosis"], a: 0,
+        why: "Temporary ischemia, symptoms resolve, no infarct on imaging. \"A fire alarm, not a false alarm.\"",
+        fix: "Urgent evaluation: stroke risk is highest in the days right after a TIA." },
+      { v: "Years of uncontrolled hypertension. Sudden severe headache, vomiting, getting harder to wake. CT: a <b>hematoma</b> in the right hemisphere.",
+        o: ["TIA", "Ischemic stroke", "Hemorrhagic stroke", "Cluster headache"], a: 2,
+        why: "A ruptured vessel bleeding into the brain. Right-side bleed, so the deficits show on the LEFT side of the body.",
+        fix: "No anticoagulants or alteplase. NPO until a swallow screen, BP control, frequent neuro checks." },
+      { v: "Ischemic stroke. CT shows <b>no bleed</b>, last known well <b>2 hours</b> ago. Around the dead core is a rim of starving cells that are still alive. What is that rim called?",
+        o: ["The core", "The penumbra", "A plaque", "A hematoma"], a: 1,
+        why: "The core is burnt toast; the penumbra is the bread still warming. Restore flow fast (alteplase within 4.5 hours of last known well, if eligible) and it can be saved.",
+        fix: "Get the exact last-known-well time. Avoid hypotension and hypoxia, which starve the penumbra." },
+      { v: "70-year-old: hand trembles <b>at rest</b> like rolling a pill, stiff \"cogwheel\" arms, slow shuffling steps, an expressionless face.",
+        o: ["Parkinson's disease", "Multiple sclerosis", "TIA", "Cluster headache"], a: 0,
+        why: "Loss of dopamine neurons in the substantia nigra. TRAP: Tremor at rest, Rigidity, Akinesia, Postural instability.",
+        fix: "Give carbidopa-levodopa on time. Fall and aspiration precautions." },
+      { v: "28-year-old woman: blurry vision in one eye last spring that cleared up. Now numb, tingling legs and heavy fatigue, always worse after a <b>hot shower</b>.",
+        o: ["Multiple sclerosis", "Parkinson's disease", "TIA", "Hemorrhagic stroke"], a: 0,
+        why: "T cells strip the myelin in the brain and spinal cord. Relapsing-remitting is the usual course, and heat makes symptoms worse.",
+        fix: "Avoid overheating, manage fatigue, fall precautions, bladder care." },
+      { v: "35-year-old man <b>pacing</b> the hallway: stabbing pain behind his left eye, left eye red and tearing, left nostril running.",
+        o: ["Migraine", "Cluster headache (TAC)", "Hemorrhagic stroke", "Multiple sclerosis"], a: 1,
+        why: "The most common TAC: one-sided pain with same-side autonomic signs. Migraine patients hide in the dark; cluster patients pace the room.",
+        fix: "Acute attack: high-flow 100% oxygen, triptans." }
+    ] },
+  { id: "neph", name: "Frothy or Cola?", topic: "Nephrotic vs nephritic", color: "var(--r4)",
+    prompt: "Leaky filter or inflamed filter?",
+    cases: [
+      { v: "4-year-old, puffy from head to toe, <b>foamy</b> urine. Protein <b>5 g/day</b>, albumin <b>1.9 g/dL</b>, cholesterol <b>340</b>. No blood in the urine.",
+        o: ["Nephrotic (frothy)", "Nephritic (cola)"], a: 0,
+        why: "NephrOtic = prOtein Out: heavy proteinuria, low albumin, edema, high lipids. Minimal change disease is the classic in children.",
+        fix: "Daily weights, strict I&O. Watch for clots and infection." },
+      { v: "11-year-old with <b>cola-colored</b> urine, puffy eyes, BP <b>146/94</b>, peeing less. Sore throat <b>10 days</b> ago; ASO titer is high.",
+        o: ["Nephrotic (frothy)", "Nephritic (cola)"], a: 1,
+        why: "Post-streptococcal GN: immune complexes from the strep response inflame the glomeruli. Blood in the urine, BP up, only mild protein.",
+        fix: "BP, daily weights, strict I&O. Sodium and fluid restriction as ordered." },
+      { v: "Adult losing more than <b>3.5 g</b> of protein a day now has a swollen, painful calf: a DVT. Which picture explains the clot?",
+        o: ["Nephrotic (frothy)", "Nephritic (cola)"], a: 0,
+        why: "Anticoagulant proteins such as antithrombin III leak out with the albumin, so clot risk goes up.",
+        fix: "In nephrotic syndrome, watch for signs of clots." },
+      { v: "Urinalysis only: protein <b>1+</b>, blood <b>large</b>, lots of red cells. BP <b>160/100</b>, urine output falling.",
+        o: ["Nephrotic (frothy)", "Nephritic (cola)"], a: 1,
+        why: "Inflamed filter: blood in the urine, high BP, mild proteinuria. NephrItic = Inflamed, blood In.",
+        fix: "BP, daily weights, strict I&O." }
+    ] },
+  { id: "renal", name: "Pre, Intra or Post?", topic: "Renal dysfunction", color: "var(--r5)",
+    prompt: "No water arriving, broken plant, or clogged outflow pipe?",
+    cases: [
+      { v: "Ran a half-marathon in the heat and barely drank. Dizzy, BP <b>88/54</b>, a small amount of dark urine. BUN:creatinine <b>28:1</b>.",
+        o: ["Pre-renal", "Intrarenal", "Post-renal"], a: 0,
+        why: "Hypovolemia: no water arriving at the plant. A BUN:creatinine ratio above 20:1 fits pre-renal.",
+        fix: "Restore perfusion. Hourly urine output (oliguria is under 0.5 mL/kg/hr)." },
+      { v: "Day 6 of IV <b>gentamicin</b> for a serious infection. Creatinine climbing <b>0.9 → 2.4</b>; BP and fluids are fine.",
+        o: ["Pre-renal", "Intrarenal", "Post-renal"], a: 1,
+        why: "Aminoglycosides are nephrotoxic: tubule cells die (acute tubular necrosis). The plant itself is broken.",
+        fix: "Report the rising creatinine. Review the med list for nephrotoxic drugs." },
+      { v: "74-year-old with an <b>enlarged prostate</b>. Hasn't voided well in a day, lower belly distended. Ultrasound: both kidneys swollen with backed-up urine.",
+        o: ["Pre-renal", "Intrarenal", "Post-renal"], a: 2,
+        why: "BPH clogs the outflow pipe. Urine backs up and the renal pelvis balloons (hydronephrosis).",
+        fix: "Relieve the blockage: bladder scan, catheter as ordered. Track urine output." },
+      { v: "Septic shock with <b>hours</b> of low BP. The BP is fixed now, but urine output stays low and creatinine keeps rising.",
+        o: ["Pre-renal", "Intrarenal", "Post-renal"], a: 1,
+        why: "Trick case: pre-renal that lasts too long turns intrarenal, because the starved tubule cells die (ATN).",
+        fix: "Trend creatinine, hourly urine output, avoid nephrotoxic drugs." },
+      { v: "Severe heart failure, ejection fraction <b>20%</b>. The pump can't push enough blood to the kidneys; urine output is falling.",
+        o: ["Pre-renal", "Intrarenal", "Post-renal"], a: 0,
+        why: "Too little blood flow before the kidney. The kidney itself is fine for now.",
+        fix: "Restore perfusion; hourly urine output, trend creatinine." },
+      { v: "A pelvic tumor is pressing on <b>both ureters</b>. Urine output is dropping and the scan shows hydronephrosis on both sides.",
+        o: ["Pre-renal", "Intrarenal", "Post-renal"], a: 2,
+        why: "After the kidney: urine can't drain. A kinked garden hose, with pressure building back toward the faucet.",
+        fix: "Relieve the obstruction early (stent or nephrostomy as ordered)." }
+    ] },
+  { id: "leak", name: "Leak Detective", topic: "Urge, stress, overflow, functional", color: "var(--r6)",
+    prompt: "Which type? Bonus point for the nursing fix.",
+    cases: [
+      { v: "45-year-old mother of three leaks a little every time she <b>sneezes</b>, laughs or lifts her toddler.",
+        o: ["Stress", "Urge", "Overflow", "Functional"], a: 0,
+        why: "Weak pelvic floor or urethral sphincter. Stress leaks on a sneeze.",
+        fix: "Kegel (pelvic floor) exercises." },
+      { v: "68-year-old: \"When I have to go, I have to go <b>NOW</b>.\" Often doesn't make it to the bathroom in time.",
+        o: ["Stress", "Urge", "Overflow", "Functional"], a: 1,
+        why: "Overactive bladder (detrusor) muscle. Urge makes you sprint.",
+        fix: "Bladder training, timed voiding." },
+      { v: "Long-standing diabetes with neuropathy. <b>Constant dribbling</b>, never feels empty. Bladder scan: <b>850 mL</b>.",
+        o: ["Stress", "Urge", "Overflow", "Functional"], a: 2,
+        why: "Neurogenic bladder never empties, so it spills over the top.",
+        fix: "Bladder scan, catheterization, treat the cause." },
+      { v: "Alert resident two days after hip surgery. Knows exactly when she needs to go, but the walker is across the room and the call light fell on the floor.",
+        o: ["Stress", "Urge", "Overflow", "Functional"], a: 3,
+        why: "The urinary tract works; she just can't get to the toilet in time. Functional is slowed by body or mind.",
+        fix: "Toileting schedule, clear path, call light in reach." }
+    ] }
+];
+const TEAM_DEFAULTS = ["Team Teal", "Team Gold", "Team Violet", "Team Coral"];
+const TEAM_COLORS = ["var(--t1)", "var(--t2)", "var(--t3)", "var(--t4)"];
+const STORE = "call-the-case-week6";
+
+let state;
+function fresh() {
+  return { screen: "home", nTeams: 2, teams: TEAM_DEFAULTS.map(n => ({ name: n, adj: 0 })),
+           r: 0, c: 0, picked: {}, shown: {}, awards: {}, playAll: false, done: {} };
+}
+function load() {
+  state = fresh();
+  try { const s = JSON.parse(localStorage.getItem(STORE) || "null"); if (s && s.teams) state = Object.assign(fresh(), s); } catch (e) {}
+}
+function save() { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {} }
+
+const app = document.getElementById("app");
+const esc = s => String(s).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+const key = (r, c) => r + "-" + c;
+const teams = () => state.teams.slice(0, state.nTeams);
+function score(i) {
+  let s = state.teams[i].adj || 0;
+  for (const k in state.awards) if (state.awards[k].includes(i)) s += 1;
+  return s;
+}
+
+function scoreboard() {
+  const scores = teams().map((t, i) => score(i));
+  const top = Math.max(...scores);
+  return `<aside class="board" aria-label="Scoreboard"><h3>Scoreboard</h3>` +
+    teams().map((t, i) => `<div class="score ${scores[i] === top && top > 0 ? "lead" : ""}" style="--tc:${TEAM_COLORS[i]}" id="score-${i}">
+      <span class="bar"></span><span class="nm">${esc(t.name)}</span><span class="pts">${scores[i]}</span>
+      <span class="adj"><button data-adj="${i}" data-d="-1" aria-label="Take a point from ${esc(t.name)}">−</button><button data-adj="${i}" data-d="1" aria-label="Give a point to ${esc(t.name)}">+</button></span>
+    </div>`).join("") + `</aside>`;
+}
+
+function renderHome() {
+  const total = ROUNDS.reduce((n, r) => n + r.cases.length, 0);
+  app.innerHTML = `
+  <header class="home-head">
+    <div>
+      <div class="eyebrow">HCR-240 Pathophysiology · Week 6</div>
+      <h1>Call the Case</h1>
+      <div class="strip" aria-hidden="true">${ROUNDS.map(r => `<span style="background:${r.color}"></span>`).join("")}</div>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn primary" id="playAll">Play all ${total} cases</button>
+      <button class="btn ghost" id="reset">New game</button>
+    </div>
+  </header>
+  <div class="home-grid">
+    <section aria-label="Rounds">
+      <div class="rounds">
+        ${ROUNDS.map((r, i) => `<button class="round-card" data-round="${i}">
+          ${state.done[r.id] ? '<span class="done">Played ✓</span>' : ""}
+          <span class="pad" style="background:${r.color}"></span>
+          <span class="eyebrow">Round ${i + 1} · ${r.cases.length} cases</span>
+          <h3>${esc(r.name)}</h3>
+          <span class="sub">${esc(r.topic)}</span>
+        </button>`).join("")}
+      </div>
+    </section>
+    <aside class="panel" aria-label="Teams">
+      <div class="eyebrow">Teams</div>
+      <div class="seg" role="group" aria-label="Number of teams">
+        ${[2, 3, 4].map(n => `<button data-nteams="${n}" aria-pressed="${state.nTeams === n}">${n} teams</button>`).join("")}
+      </div>
+      ${teams().map((t, i) => `<label class="team-row"><span class="dot" style="background:${TEAM_COLORS[i]}"></span>
+        <input id="team-${i}" data-team="${i}" value="${esc(t.name)}" aria-label="Team ${i + 1} name"></label>`).join("")}
+      <div class="eyebrow">How to run it</div>
+      <ol class="how">
+        <li>Read the case aloud. Teams shout their call.</li>
+        <li>Tap the answer the class called (or press <kbd>1</kbd>–<kbd>4</kbd>), or press <kbd>R</kbd> to just reveal.</li>
+        <li>Tap the team that got it to give a point.</li>
+        <li><kbd>Space</kbd> or <kbd>→</kbd> for the next case, <kbd>←</kbd> to go back.</li>
+      </ol>
+    </aside>
+  </div>`;
+}
+
+function renderPlay() {
+  const R = ROUNDS[state.r], C = R.cases[state.c], k = key(state.r, state.c);
+  const picked = state.picked[k], shown = !!state.shown[k];
+  const aw = state.awards[k] || [];
+  const isLast = state.c === R.cases.length - 1;
+  const optsHtml = C.o.map((o, i) => {
+    let cls = "";
+    if (shown) cls = i === C.a ? "correct" : (i === picked ? "wrong" : "dim");
+    return `<button class="opt ${cls}" data-opt="${i}" ${shown ? "disabled" : ""}><span class="key">${i + 1}</span><span>${esc(o)}</span></button>`;
+  }).join("");
+  const hit = picked === undefined || picked === C.a;
+  const verdict = picked === undefined ? `Answer: ${esc(C.o[C.a])}` : (hit ? `Yes! ${esc(C.o[C.a])}` : `Not quite. It's ${esc(C.o[C.a])}`);
+  app.innerHTML = `
+  <div class="topbar">
+    <button class="btn ghost" id="menu">← Rounds</button>
+    <div class="title"><span class="pad" style="background:${R.color}"></span>
+      <div><div class="eyebrow">Round ${state.r + 1} of ${ROUNDS.length}</div><h2>${esc(R.name)}</h2></div></div>
+    <div class="dots" aria-label="Case ${state.c + 1} of ${R.cases.length}">
+      ${R.cases.map((_, i) => `<span class="${i === state.c ? "now" : (state.shown[key(state.r, i)] ? "seen" : "")}"></span>`).join("")}
+    </div>
+  </div>
+  <div class="play">
+    <main class="case">
+      <div class="case-label"><span class="eyebrow">Case ${state.c + 1} of ${R.cases.length}</span>
+        <button class="btn timer" id="timer" aria-label="Start a 20 second timer">⏱ 20 s</button></div>
+      <p class="vignette">${C.v}</p>
+      <p class="prompt">${esc(R.prompt)}</p>
+      <div class="opts">${optsHtml}</div>
+      ${shown ? `<div class="reveal ${hit ? "" : "miss"}" role="status">
+        <h3>${verdict}</h3>
+        <p><span class="lbl">Why:</span> ${esc(C.why)}</p>
+        <p><span class="lbl">Nursing:</span> ${esc(C.fix)}</p>
+      </div>
+      <div class="award"><span class="eyebrow">Who called it?</span>
+        ${teams().map((t, i) => `<button data-award="${i}" style="--tc:${TEAM_COLORS[i]}" aria-pressed="${aw.includes(i)}">${aw.includes(i) ? "✓ " : "+1 "}${esc(t.name)}</button>`).join("")}
+      </div>` : ""}
+      <div class="controls">
+        <button class="btn" id="prev" ${state.c === 0 ? "disabled" : ""}>← Back</button>
+        <span class="spacer"></span>
+        ${shown ? "" : `<button class="btn" id="reveal">Reveal answer</button>`}
+        <button class="btn primary" id="next">${isLast ? "Finish round →" : "Next case →"}</button>
+      </div>
+    </main>
+    ${scoreboard()}
+  </div>`;
+}
+
+function standings() {
+  return teams().map((t, i) => ({ t, i, s: score(i) })).sort((a, b) => b.s - a.s);
+}
+function podium() {
+  return `<div class="podium">${standings().map((x, n) => `<div class="row" style="--tc:${TEAM_COLORS[x.i]}">
+    <span class="rank">${n + 1}</span><span>${esc(x.t.name)}</span><span class="pts">${x.s}</span></div>`).join("")}</div>`;
+}
+
+function renderRoundEnd() {
+  const R = ROUNDS[state.r];
+  const nextR = ROUNDS[state.r + 1];
+  const hooks = {
+    water: ["DI: Always Drinking, Always Dry.", "SIADH: heavy with water, not swollen. Salt washed away.", "Type 1 is a Sudden Storm; type 2 is Creeping Concerns."],
+    cushing: ["Syndrome: too much cortisol, weeks to months.", "Triad: high BP with wide pulse pressure, low HR, irregular breathing. Late sign of rising ICP.", "Earliest sign of rising ICP: change in level of consciousness."],
+    neuro: ["A TIA is a fire alarm, not a false alarm.", "Core is burnt toast; penumbra is the bread still warming.", "Migraine hides in the dark; cluster paces the room."],
+    neph: ["NephrOtic = prOtein Out (frothy).", "NephrItic = Inflamed, blood In (cola).", "Nephrotic patients lose antithrombin III, so watch for clots."],
+    renal: ["Pre: no water arriving. Intra: broken plant. Post: clogged pipe.", "Pre-renal that lasts too long becomes intrarenal (ATN).", "BUN:creatinine above 20:1 points to pre-renal."],
+    leak: ["Sneeze = Stress. Sprint = Urge.", "Spill = Overflow. Slow = Functional.", "Each type has its own fix: Kegels, bladder training, catheter, clear path."]
+  }[R.id];
+  app.innerHTML = `
+  <div class="play">
+    <section class="end">
+      <span class="pad" style="width:56px;height:20px;border-radius:5px;background:${R.color}"></span>
+      <div class="eyebrow">Round ${state.r + 1} done</div>
+      <h2>${esc(R.name)}: the takeaways</h2>
+      <ul class="recap">${hooks.map(h => `<li>${esc(h)}</li>`).join("")}</ul>
+      <div class="controls" style="width:100%">
+        <button class="btn" id="menu">← Rounds</button>
+        <span class="spacer"></span>
+        ${state.playAll && nextR ? `<button class="btn primary" id="nextRound">Round ${state.r + 2}: ${esc(nextR.name)} →</button>`
+          : `<button class="btn primary" id="final">Show standings →</button>`}
+      </div>
+    </section>
+    ${scoreboard()}
+  </div>`;
+}
+
+function renderFinal() {
+  const st = standings();
+  const tie = st.length > 1 && st[0].s === st[1].s;
+  app.innerHTML = `
+  <section class="end">
+    <div class="eyebrow">HCR-240 · Week 6</div>
+    <h2>${tie ? "It's a tie at the top!" : esc(st[0].t.name) + " takes it!"}</h2>
+    ${podium()}
+    <div class="controls" style="width:100%">
+      <button class="btn" id="menu">← Rounds</button>
+      <span class="spacer"></span>
+      <button class="btn ghost" id="reset">New game</button>
+    </div>
+  </section>`;
+}
+
+function render() {
+  stopTimer();
+  ({ home: renderHome, play: renderPlay, roundEnd: renderRoundEnd, final: renderFinal })[state.screen]();
+  save();
+}
+
+function pick(i) {
+  const k = key(state.r, state.c);
+  if (state.shown[k]) return;
+  const C = ROUNDS[state.r].cases[state.c];
+  if (i < 0 || i >= C.o.length) return;
+  state.picked[k] = i; state.shown[k] = true; render();
+}
+function reveal() { const k = key(state.r, state.c); if (!state.shown[k]) { state.shown[k] = true; render(); } }
+function next() {
+  const R = ROUNDS[state.r];
+  if (state.c < R.cases.length - 1) { state.c++; state.screen = "play"; }
+  else { state.done[R.id] = true; state.screen = "roundEnd"; }
+  render(); window.scrollTo(0, 0);
+}
+function prev() { if (state.c > 0) { state.c--; render(); } }
+function startRound(r) { state.r = r; state.c = 0; state.screen = "play"; render(); window.scrollTo(0, 0); }
+
+let timerId = null;
+function stopTimer() { if (timerId) { clearInterval(timerId); timerId = null; } }
+function startTimer(btn) {
+  stopTimer();
+  let t = 20;
+  const show = () => { btn.textContent = t > 0 ? `⏱ ${t} s` : "Time!"; btn.classList.toggle("low", t <= 5); };
+  show();
+  timerId = setInterval(() => { t--; show(); if (t <= 0) stopTimer(); }, 1000);
+}
+
+app.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.round !== undefined) { state.playAll = false; return startRound(+b.dataset.round); }
+  if (b.dataset.nteams) { state.nTeams = +b.dataset.nteams; return render(); }
+  if (b.dataset.opt !== undefined) return pick(+b.dataset.opt);
+  if (b.dataset.award !== undefined) {
+    const k = key(state.r, state.c), i = +b.dataset.award;
+    const a = state.awards[k] || (state.awards[k] = []);
+    const at = a.indexOf(i); if (at >= 0) a.splice(at, 1); else a.push(i);
+    render(); const el = document.getElementById("score-" + i); if (el) el.classList.add("flash"); return;
+  }
+  if (b.dataset.adj !== undefined) {
+    const i = +b.dataset.adj; state.teams[i].adj = (state.teams[i].adj || 0) + (+b.dataset.d);
+    render(); const el = document.getElementById("score-" + i); if (el) el.classList.add("flash"); return;
+  }
+  switch (b.id) {
+    case "playAll": state.playAll = true; return startRound(0);
+    case "reset": { const keepNames = state.teams.map(t => t.name), n = state.nTeams; state = fresh(); state.nTeams = n; keepNames.forEach((nm, i) => state.teams[i].name = nm); return render(); }
+    case "menu": state.screen = "home"; return render();
+    case "reveal": return reveal();
+    case "next": return next();
+    case "prev": return prev();
+    case "nextRound": return startRound(state.r + 1);
+    case "final": state.screen = "final"; return render();
+    case "timer": return startTimer(b);
+  }
+});
+app.addEventListener("input", e => {
+  const inp = e.target; if (inp.dataset.team === undefined) return;
+  state.teams[+inp.dataset.team].name = inp.value || TEAM_DEFAULTS[+inp.dataset.team]; save();
+});
+document.addEventListener("keydown", e => {
+  if (e.target.closest("input, textarea") || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (state.screen !== "play") return;
+  if (/^[1-4]$/.test(e.key)) { e.preventDefault(); return pick(+e.key - 1); }
+  if (e.key === "r" || e.key === "R") { e.preventDefault(); return reveal(); }
+  if (e.key === "ArrowRight" || e.key === " ") {
+    e.preventDefault();
+    if (e.key === " " && !state.shown[key(state.r, state.c)]) return reveal();
+    return next();
+  }
+  if (e.key === "ArrowLeft") { e.preventDefault(); return prev(); }
+});
+
+function start(data) {
+  if (data && data.state && data.state.teams) state = data.state; else load();
+  render();
+}
+start({});
+</script>
+</body>
+</html>
