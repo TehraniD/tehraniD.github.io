@@ -205,3 +205,4 @@
 
 - `index.html` — Redirecting to NCLEX-RN Management of Care Workbook (~200 tok)
 - `BIO189-Modules-4-5-Jeopardy.html` — BIO 189 Modules 4 & 5 Jeopardy; single 5x5 board ($100-$500) + Final Jeopardy, on DNA structure/scientists, DNA vs RNA, chromosomes/karyotypes, replication-transcription-translation, splicing/mutations; two FIXED Daily Doubles (Cat4 $400 primer step, Cat5 $300 exons); clones BIO189-Module-3 engine but single-round; linked from index.html (~9000 tok)
+- `BIO189-Final-Exam-Holiday-Jeopardy.html` — BIO 189 Final Exam Jeopardy, Christmas/Holiday Edition; covers full final blueprint Modules 4-7 (ch 7-10); 6 festive categories x 5 ($100-$500) + Final Jeopardy, 30 ORIGINAL exam-secure clues (NOT transcribed from BIU189KEYFINAL.pdf per item-writer skill s13), evergreen/red/gold theme, CSS snowfall, 2 fixed Daily Doubles on the two application clues (transcription calc + Tt x Tt Punnett); Holly/Ivy/Tinsel/Frost teams; linked from index.html (~11000 tok)

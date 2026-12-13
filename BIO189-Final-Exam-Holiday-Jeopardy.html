@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BIO 189 Final Exam Jeopardy: Holiday Edition</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(160deg, #06251a 0%, #0b3a26 45%, #04170f 100%);
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ---------- Snow ---------- */
+        #snow {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 500;
+            overflow: hidden;
+        }
+        .flake {
+            position: absolute;
+            top: -5%;
+            color: #ffffff;
+            text-shadow: 0 0 6px rgba(255,255,255,0.8);
+            will-change: transform;
+            animation-name: snowfall;
+            animation-timing-function: linear;
+            animation-iteration-count: infinite;
+            opacity: 0.85;
+        }
+        @keyframes snowfall {
+            0%   { transform: translateY(-5vh) translateX(0) rotate(0deg); }
+            100% { transform: translateY(105vh) translateX(40px) rotate(360deg); }
+        }
+
+        /* ---------- Splash ---------- */
+        .splash-screen {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(ellipse at center, rgba(11,58,38,0.90) 0%, rgba(4,23,15,0.96) 70%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            transition: opacity 0.8s ease;
+            padding: 20px;
+            text-align: center;
+        }
+        .splash-screen.hidden { opacity: 0; pointer-events: none; }
+
+        .splash-logo {
+            font-size: 4.6em;
+            color: #ffd700;
+            text-shadow: 0 0 30px rgba(255, 215, 0, 0.6), 3px 3px 6px rgba(0,0,0,0.8);
+            letter-spacing: 6px;
+            animation: pulseGlow 2s ease-in-out infinite;
+            margin-bottom: 8px;
+        }
+        .splash-hat { font-size: 0.8em; }
+
+        .splash-subtitle {
+            font-size: 1.5em;
+            color: #ff5a5a;
+            margin-bottom: 8px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+        .splash-course { font-size: 1.05em; color: #bfe6cf; margin-bottom: 22px; }
+
+        .splash-rules {
+            font-size: 0.95em;
+            color: #d6f3e2;
+            max-width: 640px;
+            line-height: 1.6;
+            margin-bottom: 32px;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,215,0,0.3);
+            border-radius: 12px;
+            padding: 18px 24px;
+        }
+        .splash-rules strong { color: #ffd700; }
+
+        .splash-btn {
+            padding: 18px 50px;
+            font-size: 1.4em;
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(135deg, #e0202e, #b3141f);
+            color: #fff;
+            border: 2px solid #ffd700;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(224, 32, 46, 0.5);
+        }
+        .splash-btn:hover {
+            transform: scale(1.08);
+            box-shadow: 0 6px 30px rgba(255, 215, 0, 0.6);
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { text-shadow: 0 0 30px rgba(255,215,0,0.6), 3px 3px 6px rgba(0,0,0,0.8); }
+            50% { text-shadow: 0 0 55px rgba(255,215,0,0.95), 3px 3px 6px rgba(0,0,0,0.8); }
+        }
+
+        /* ---------- Game shell ---------- */
+        .game-container { display: none; padding: 15px; max-width: 1600px; margin: 0 auto; position: relative; z-index: 2; }
+        .game-container.active { display: block; }
+
+        .top-bar {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 15px; flex-wrap: wrap; gap: 10px;
+        }
+        .top-bar h1 {
+            font-size: 2.1em; color: #ffd700;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5); letter-spacing: 3px;
+        }
+        .round-indicator {
+            font-size: 1.05em; color: #bfe6cf;
+            background: rgba(255,255,255,0.08); padding: 8px 20px;
+            border-radius: 20px; border: 1px solid rgba(255,215,0,0.35);
+        }
+        .controls { display: flex; gap: 10px; align-items: center; }
+        .ctrl-btn {
+            padding: 8px 18px; font-family: 'Courier New', monospace; font-size: 0.85em;
+            background: rgba(255,255,255,0.1); color: #eee;
+            border: 1px solid rgba(255,255,255,0.25); border-radius: 8px;
+            cursor: pointer; transition: all 0.2s;
+        }
+        .ctrl-btn:hover { background: rgba(255,255,255,0.2); color: #fff; }
+        .ctrl-btn.gold {
+            background: linear-gradient(135deg, #ffd700, #ffaa00);
+            color: #16311f; border: none; font-weight: bold;
+        }
+        .ctrl-btn.gold:hover { box-shadow: 0 0 15px rgba(255,215,0,0.5); }
+
+        /* ---------- Scoreboard ---------- */
+        .scoreboard {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 10px; margin-bottom: 20px;
+        }
+        .team {
+            background: linear-gradient(135deg, rgba(16,90,55,0.85), rgba(10,58,36,0.85));
+            padding: 12px 15px; border-radius: 12px; text-align: center;
+            border: 2px solid rgba(255,215,0,0.35); transition: all 0.3s;
+            cursor: pointer; position: relative;
+        }
+        .team.active { border-color: #ff5a5a; box-shadow: 0 0 20px rgba(255, 90, 90, 0.45); }
+        .team h3 { font-size: 1.05em; color: #ffd700; margin-bottom: 5px; }
+        .team .score { font-size: 1.7em; font-weight: bold; }
+        .team .score-controls { display: flex; justify-content: center; gap: 6px; margin-top: 6px; }
+        .score-btn {
+            width: 28px; height: 28px; border-radius: 50%;
+            border: 1px solid rgba(255,255,255,0.3); background: rgba(255,255,255,0.1);
+            color: #fff; font-size: 1em; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; transition: all 0.2s;
+        }
+        .score-btn:hover { background: rgba(255,255,255,0.25); }
+
+        /* ---------- Board ---------- */
+        .board {
+            background: rgba(2,15,10,0.6); border-radius: 15px; padding: 15px;
+            box-shadow: 0 8px 40px rgba(0,0,0,0.5); border: 2px solid rgba(255,215,0,0.25);
+        }
+        .category-row, .question-row {
+            display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 8px;
+        }
+        .category-header {
+            background: linear-gradient(180deg, #0f7a3d, #0a4f28);
+            padding: 14px 6px; text-align: center; font-size: 0.8em; font-weight: bold;
+            border-radius: 8px; color: #fff; text-transform: uppercase; letter-spacing: 0.5px;
+            line-height: 1.3; min-height: 78px; display: flex; align-items: center;
+            justify-content: center; border: 1px solid rgba(255,215,0,0.4);
+        }
+        .cell {
+            background: linear-gradient(180deg, #123d24, #0a2a18);
+            padding: 18px 6px; text-align: center; font-size: 1.6em; font-weight: bold;
+            color: #ffd700; border-radius: 8px; cursor: pointer; transition: all 0.25s;
+            border: 1px solid rgba(255,215,0,0.2); text-shadow: 1px 1px 3px rgba(0,0,0,0.5);
+        }
+        .cell:hover:not(.used) {
+            transform: scale(1.05); box-shadow: 0 0 20px rgba(255,215,0,0.45); border-color: #ffd700;
+        }
+        .cell.used {
+            background: rgba(10,25,18,0.6); color: rgba(255,255,255,0.1);
+            cursor: default; border-color: transparent;
+        }
+
+        /* ---------- Modal ---------- */
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.85);
+            display: none; align-items: center; justify-content: center; z-index: 1000; padding: 20px;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal {
+            background: linear-gradient(135deg, #0a3a24, #0f5132);
+            border: 3px solid #ffd700; border-radius: 20px; padding: 40px;
+            max-width: 820px; width: 100%; text-align: center;
+            box-shadow: 0 0 60px rgba(255,215,0,0.3); animation: modalIn 0.4s ease;
+            position: relative; max-height: 90vh; overflow-y: auto;
+        }
+        @keyframes modalIn { from { transform: scale(0.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        .modal-category {
+            font-size: 0.9em; color: #ff8a8a; text-transform: uppercase;
+            letter-spacing: 3px; margin-bottom: 5px;
+        }
+        .modal-value {
+            font-size: 2.4em; color: #ffd700; font-weight: bold; margin-bottom: 20px;
+            text-shadow: 0 0 20px rgba(255,215,0,0.5);
+        }
+        .modal-question { font-size: 1.4em; line-height: 1.6; margin-bottom: 30px; color: #f0fff6; padding: 0 10px; }
+        .modal-question em { color: #ffd700; font-style: italic; }
+        .modal-answer {
+            background: rgba(224,32,46,0.12); border: 2px solid #ff5a5a; border-radius: 12px;
+            padding: 20px; margin-bottom: 25px; display: none; animation: revealAnswer 0.5s ease;
+        }
+        .modal-answer.visible { display: block; }
+        @keyframes revealAnswer { from { transform: translateY(15px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .modal-answer h4 { color: #ff8a8a; font-size: 1em; margin-bottom: 8px; letter-spacing: 2px; }
+        .modal-answer p { font-size: 1.3em; color: #fff; font-weight: bold; }
+        .modal-answer .explanation { font-size: 0.85em; color: #cfead9; margin-top: 10px; font-weight: normal; line-height: 1.5; }
+        .modal-buttons { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+        .modal-btn {
+            padding: 12px 30px; font-family: 'Courier New', monospace; font-size: 1em;
+            border: none; border-radius: 10px; cursor: pointer; font-weight: bold;
+            transition: all 0.2s; letter-spacing: 1px;
+        }
+        .btn-reveal { background: linear-gradient(135deg, #ffd700, #ffaa00); color: #16311f; }
+        .btn-reveal:hover { box-shadow: 0 0 20px rgba(255,215,0,0.5); }
+        .btn-correct { background: linear-gradient(135deg, #00e676, #00c853); color: #16311f; }
+        .btn-wrong { background: linear-gradient(135deg, #ff5252, #d32f2f); color: #fff; }
+        .btn-close { background: rgba(255,255,255,0.15); color: #ddd; }
+        .btn-close:hover { background: rgba(255,255,255,0.25); }
+
+        /* ---------- Daily Double ---------- */
+        .daily-double-flash {
+            position: fixed; inset: 0;
+            background: radial-gradient(ellipse, #ffd700, #e0202e);
+            display: none; align-items: center; justify-content: center; z-index: 1001;
+            animation: ddFlash 1.5s ease-in-out forwards; text-align: center; padding: 20px; flex-direction: column;
+        }
+        .daily-double-flash.active { display: flex; }
+        .daily-double-flash h1 { font-size: 4.4em; color: #0a3a24; text-shadow: 3px 3px 0 rgba(255,255,255,0.35); letter-spacing: 6px; }
+        .daily-double-flash .dd-sub { font-size: 1.4em; color: #0a3a24; margin-top: 10px; font-weight: bold; }
+        @keyframes ddFlash {
+            0% { transform: scale(0.5); opacity: 0; }
+            30% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* ---------- Final ---------- */
+        .final-container { display: none; padding: 40px 20px; max-width: 820px; margin: 0 auto; text-align: center; position: relative; z-index: 2; }
+        .final-container.active { display: block; }
+        .final-container h1 { font-size: 2.8em; color: #ffd700; margin-bottom: 10px; letter-spacing: 4px; }
+        .final-category { font-size: 1.4em; color: #ff8a8a; margin-bottom: 30px; }
+        .final-question {
+            font-size: 1.35em; line-height: 1.7; margin-bottom: 30px; padding: 30px;
+            background: rgba(2,15,10,0.5); border-radius: 15px; border: 2px solid rgba(255,215,0,0.3);
+        }
+        .final-answer-box {
+            background: rgba(224,32,46,0.12); border: 2px solid #ff5a5a; border-radius: 12px;
+            padding: 25px; margin-bottom: 25px; display: none;
+        }
+        .final-answer-box.visible { display: block; }
+        .final-answer-box h4 { color: #ff8a8a; margin-bottom: 8px; letter-spacing: 2px; }
+        .final-answer-box p { font-size: 1.35em; font-weight: bold; }
+        .final-answer-box .explanation { font-size: 0.9em; color: #cfead9; margin-top: 10px; line-height: 1.5; }
+
+        .footer { text-align: center; padding: 30px; color: #6f9a81; font-size: 0.85em; position: relative; z-index: 2; }
+        .footer a { color: #bfe6cf; text-decoration: none; }
+        .footer a:hover { text-decoration: underline; }
+
+        @media (max-width: 768px) {
+            .splash-logo { font-size: 2.8em; letter-spacing: 3px; }
+            .top-bar h1 { font-size: 1.3em; }
+            .category-header { font-size: 0.5em; min-height: 58px; padding: 6px 3px; }
+            .cell { font-size: 0.85em; padding: 12px 3px; }
+            .modal { padding: 25px; }
+            .modal-question { font-size: 1.1em; }
+            .modal-value { font-size: 1.7em; }
+            .daily-double-flash h1 { font-size: 2.3em; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="snow"></div>
+
+<div class="splash-screen" id="splash">
+    <div class="splash-logo">JEOPARDY! <span class="splash-hat">🎄</span></div>
+    <div class="splash-subtitle">❄ FINAL EXAM: HOLIDAY EDITION ❄</div>
+    <div class="splash-course">BIO 189 Fundamentals of Biology &middot; Modules 4, 5, 6 &amp; 7</div>
+    <div class="splash-rules">
+        A festive, full-length review of the final exam blueprint: DNA and protein synthesis, gene expression,
+        cellular reproduction, and patterns of inheritance. <strong>Respond in the form of a question</strong>
+        ("What is..." or "Who are..."). Six categories, 30 clues, two hidden <strong>Daily Doubles</strong>, plus
+        Final Jeopardy. Click a team to make it active, then click a dollar value to reveal the clue.
+    </div>
+    <button class="splash-btn" onclick="startGame()">Start Game 🎁</button>
+</div>
+
+<div class="game-container" id="gameContainer">
+    <div class="top-bar">
+        <h1>🎄 JEOPARDY! ❄</h1>
+        <div class="round-indicator" id="roundIndicator">Final Exam &middot; Modules 4-7</div>
+        <div class="controls">
+            <button class="ctrl-btn" onclick="resetGame()">Reset</button>
+            <button class="ctrl-btn gold" id="finalBtn" onclick="startFinalJeopardy()" style="display:none;">Final Jeopardy!</button>
+        </div>
+    </div>
+
+    <div class="scoreboard" id="scoreboard"></div>
+    <div class="board" id="board"></div>
+</div>
+
+<div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+        <div class="modal-category" id="modalCategory"></div>
+        <div class="modal-value" id="modalValue"></div>
+        <div class="modal-question" id="modalQuestion"></div>
+        <div class="modal-answer" id="modalAnswer">
+            <h4>CORRECT RESPONSE</h4>
+            <p id="modalAnswerText"></p>
+            <div class="explanation" id="modalExplanation"></div>
+        </div>
+        <div class="modal-buttons" id="modalButtons">
+            <button class="modal-btn btn-reveal" id="revealBtn" onclick="revealAnswer()">Show Answer</button>
+            <button class="modal-btn btn-correct" id="correctBtn" style="display:none;" onclick="markCorrect()">Correct &#10003;</button>
+            <button class="modal-btn btn-wrong" id="wrongBtn" style="display:none;" onclick="markWrong()">Wrong &#10007;</button>
+            <button class="modal-btn btn-close" onclick="closeModal()">Close</button>
+        </div>
+    </div>
+</div>
+
+<div class="daily-double-flash" id="ddFlash">
+    <h1>🎁 DAILY DOUBLE! 🎁</h1>
+    <div class="dd-sub">A gift clue from under the tree</div>
+</div>
+
+<div class="final-container" id="finalContainer">
+    <h1>❄ FINAL JEOPARDY! ❄</h1>
+    <div class="final-category" id="finalCategory"></div>
+    <div class="final-question" id="finalQuestion"></div>
+    <div class="final-answer-box" id="finalAnswerBox">
+        <h4>CORRECT RESPONSE</h4>
+        <p id="finalAnswerText"></p>
+        <div class="explanation" id="finalExplanation"></div>
+    </div>
+    <div class="modal-buttons">
+        <button class="modal-btn btn-reveal" id="finalRevealBtn" onclick="revealFinalAnswer()">Show Answer</button>
+        <button class="modal-btn btn-close" onclick="backToBoard()">Back to Board</button>
+    </div>
+</div>
+
+<div class="footer" id="footerArea">
+    &copy; BIO 189 Fundamentals of Biology &middot; Holiday Final Review &middot; <a href="https://tehranilabs.org">TehraniLabs.org</a>
+</div>
+
+<script>
+// ---------------- Snow ----------------
+(function makeSnow() {
+    const snow = document.getElementById('snow');
+    const marks = ['❄', '❅', '❆', '·'];
+    const count = 46;
+    for (let i = 0; i < count; i++) {
+        const f = document.createElement('span');
+        f.className = 'flake';
+        f.textContent = marks[Math.floor(Math.random() * marks.length)];
+        f.style.left = Math.random() * 100 + 'vw';
+        const size = 0.6 + Math.random() * 1.4;
+        f.style.fontSize = size + 'em';
+        const dur = 7 + Math.random() * 10;
+        f.style.animationDuration = dur + 's';
+        f.style.animationDelay = (-Math.random() * dur) + 's';
+        f.style.opacity = (0.4 + Math.random() * 0.6).toFixed(2);
+        snow.appendChild(f);
+    }
+})();
+
+// ---------------- Board data (original practice clues, Modules 4-7) ----------------
+const BOARD = {
+    categories: [
+        "🎄 Decking the Double Helix",
+        "🎁 Nucleotides on the Nice List",
+        "⛄ Chromosome Candy Canes",
+        "🔔 Unwrapping Gene Expression",
+        "🎅 Santa's Division Workshop",
+        "🦌 Inheritance Under the Tree"
+    ],
+    // questions[category][valueRow], valueRow 0 = $100 ... 4 = $500
+    questions: [
+        [
+            { "q": "Guanine forms three hydrogen bonds with only this complementary base.", "a": "What is cytosine?", "ex": "G pairs with C (three hydrogen bonds); A pairs with T (two). The extra bond makes G-C pairs harder to separate." },
+            { "q": "By Chargaff's rule, a DNA sample that is 20% adenine must contain this percentage of guanine.", "a": "What is 30%?", "ex": "A = T = 20%, so A + T = 40%. The remaining 60% is split evenly, giving G = C = 30%." },
+            { "q": "This scientist's X-ray diffraction image, known as 'Photo 51', revealed the helical shape of DNA.", "a": "Who is Rosalind Franklin?", "ex": "Franklin's crystallography data was essential to working out the structure of the double helix." },
+            { "q": "This pair used the base-pairing and X-ray data of others to publish the 1953 double-helix model.", "a": "Who are Watson and Crick?", "ex": "James Watson and Francis Crick built the model; Rosalind Franklin and Erwin Chargaff supplied key data." },
+            { "q": "The two strands of DNA run in opposite 5-prime to 3-prime directions, an arrangement given this term.", "a": "What is antiparallel?", "ex": "One strand runs 5' to 3' while its partner runs 3' to 5'. This antiparallel setup is what allows complementary base pairing." }
+        ],
+        [
+            { "q": "Every DNA nucleotide is built from a phosphate group, a nitrogenous base, and this five-carbon sugar.", "a": "What is deoxyribose?", "ex": "RNA instead uses ribose. The missing oxygen is why DNA is 'deoxy'ribonucleic acid." },
+            { "q": "RNA carries this nitrogenous base in the place where DNA uses thymine.", "a": "What is uracil?", "ex": "In RNA, adenine pairs with uracil instead of thymine." },
+            { "q": "When comparing two different DNA nucleotides, this is the only one of the three parts that actually differs between them.", "a": "What is the nitrogenous base?", "ex": "The sugar and phosphate are identical in every nucleotide; only the base (A, T, G, or C) changes." },
+            { "q": "DNA stores and passes on this: the coded instructions a cell uses to build its proteins.", "a": "What is genetic information?", "ex": "The order of the bases is the code, so storing and transmitting that information is DNA's job." },
+            { "q": "Unlike the double helix of DNA, most RNA molecules exist in this structural form.", "a": "What is single-stranded?", "ex": "A single RNA strand can fold back on itself, but it is not a paired double helix like DNA." }
+        ],
+        [
+            { "q": "A typical human diploid body cell contains this total number of chromosomes.", "a": "What is 46?", "ex": "46 is 23 pairs: 22 pairs of autosomes plus one pair of sex chromosomes." },
+            { "q": "Eukaryotic DNA coils around these spool-shaped proteins to pack itself into chromatin.", "a": "What are histones?", "ex": "DNA wound around histones forms nucleosomes, compacting a very long molecule into the nucleus." },
+            { "q": "This organized image of all of a person's chromosomes, arranged in pairs by size, can reveal sex and numerical abnormalities.", "a": "What is a karyotype?", "ex": "Two X chromosomes in the 23rd pair indicate female; an extra chromosome 21 indicates trisomy 21." },
+            { "q": "During semiconservative replication, this enzyme adds complementary nucleotides to each separated template strand.", "a": "What is DNA polymerase?", "ex": "'Semiconservative' means each new double helix keeps one old strand and gains one new one." },
+            { "q": "Before DNA polymerase can act, this enzyme first unwinds and separates the two strands at the replication fork.", "a": "What is helicase?", "ex": "Trap: students name DNA polymerase first. Helicase has to unwind the helix before polymerase can copy it." }
+        ],
+        [
+            { "q": "This first step of gene expression copies a gene's DNA sequence into a complementary messenger RNA.", "a": "What is transcription?", "ex": "Transcription makes mRNA; translation then reads that mRNA to build a protein." },
+            { "q": "During translation, this type of RNA matches its anticodon to an mRNA codon and delivers the correct amino acid to the ribosome.", "a": "What is tRNA (transfer RNA)?", "ex": "Each tRNA carries one amino acid and reads three bases of mRNA at a time." },
+            { "q": "In mRNA splicing, non-coding introns are cut out and these coding segments are joined to form the mature message.", "a": "What are exons?", "ex": "Trap: EXons are EXpressed and kept; INtrons stay IN the nucleus and are removed." },
+            { "q": "Eukaryotic cells transcribe mRNA using this enzyme, which should not be confused with DNA polymerase.", "a": "What is RNA polymerase?", "ex": "RNA polymerase reads the DNA template and builds mRNA; DNA polymerase instead copies DNA during replication." },
+            { "q": "Transcribing the DNA template strand 3' TACGGA 5' produces this exact 5-prime to 3-prime mRNA strand.", "a": "What is 5' AUGCCU 3'?", "ex": "Read the template 3' to 5' and pair antiparallel, with U replacing T: T-A, A-U, C-G, G-C, G-C, A-U." }
+        ],
+        [
+            { "q": "During this phase of mitosis, the chromosomes line up single file along the cell's equator.", "a": "What is metaphase?", "ex": "A memory aid for the order of mitosis is PMAT: Prophase, Metaphase, Anaphase, Telophase." },
+            { "q": "Meiosis produces four of these cells, each carrying half the chromosome number of the parent cell.", "a": "What are haploid cells (gametes)?", "ex": "Human gametes are haploid with 23 chromosomes; fertilization restores the diploid number of 46." },
+            { "q": "Cancer develops when mutations disable the normal controls over this repeating sequence of cell growth and division.", "a": "What is the cell cycle?", "ex": "Losing cell-cycle control leads to uncontrolled division, the hallmark of cancer." },
+            { "q": "In prophase I of meiosis, homologous chromosomes trade matching segments in this process that increases genetic variation.", "a": "What is crossing over?", "ex": "Crossing over, along with independent assortment, is why siblings are not genetically identical." },
+            { "q": "This error, in which chromosomes or sister chromatids fail to separate during meiosis, produces gametes with the wrong chromosome number.", "a": "What is nondisjunction?", "ex": "Nondisjunction can cause trisomy (an extra chromosome) or monosomy (a missing one)." }
+        ],
+        [
+            { "q": "An organism carrying two identical alleles for a trait, such as TT or tt, is described by this term.", "a": "What is homozygous?", "ex": "Two different alleles (such as Tt) would instead make the organism heterozygous." },
+            { "q": "In a standard pedigree chart, this four-sided shape represents a male individual.", "a": "What is a square?", "ex": "Squares are males and circles are females; a shaded symbol shows the individual has the trait." },
+            { "q": "When both alleles are fully and separately expressed, as in type AB blood, the inheritance pattern is called this.", "a": "What is codominance?", "ex": "In AB blood the A and B alleles are both expressed. This differs from incomplete dominance, which blends the two into an intermediate." },
+            { "q": "When two heterozygous pea plants (Tt x Tt) are crossed, this fraction of the offspring is predicted to show the recessive phenotype.", "a": "What is 1/4 (25%)?", "ex": "Tt x Tt gives 1 TT : 2 Tt : 1 tt, so 3/4 show the dominant trait and only the tt (1/4) shows the recessive trait." },
+            { "q": "A child born with three copies of chromosome 21 (trisomy 21), the result of nondisjunction, has this condition.", "a": "What is Down syndrome?", "ex": "Trisomy means three copies of a single chromosome; trisomy 21 is Down syndrome." }
+        ]
+    ]
+};
+
+const FINAL = {
+    "category": "🎁 The Gift of Genetics",
+    "q": "Two parents are each carriers (heterozygous) for cystic fibrosis, an autosomal recessive disorder. Give the probability that their child will be a <em>carrier</em>, AND the probability that their child will be <em>affected</em> by cystic fibrosis.",
+    "a": "What are 50% (carrier) and 25% (affected)?",
+    "ex": "A Cc x Cc cross gives 1 CC : 2 Cc : 1 cc. The two Cc offspring are carriers (2/4 = 50%), the one cc is affected (1/4 = 25%), and the one CC (25%) is neither affected nor a carrier."
+};
+
+// Fixed Daily Doubles by flat index (row * 6 + col), placed on the two application clues:
+// "Unwrapping Gene Expression" $500 (col 3, row 4) -> 27; "Inheritance Under the Tree" $400 (col 5, row 3) -> 23.
+const DAILY_DOUBLES = new Set([27, 23]);
+const VALUES = [100, 200, 300, 400, 500];
+const COLS = 6;
+const TOTAL_CELLS = 30;
+
+let teams = [];
+let currentValue = 0;
+let usedCells = new Set();
+
+function initTeams() {
+    teams = [
+        { name: "Team Holly", score: 0 },
+        { name: "Team Ivy", score: 0 },
+        { name: "Team Tinsel", score: 0 },
+        { name: "Team Frost", score: 0 }
+    ];
+}
+
+function renderScoreboard() {
+    const sb = document.getElementById('scoreboard');
+    sb.innerHTML = teams.map((t, i) => `
+        <div class="team ${i === 0 ? 'active' : ''}" onclick="selectTeam(${i})" id="team${i}">
+            <h3 contenteditable="true" onblur="renameTeam(${i}, this.textContent)">${t.name}</h3>
+            <div class="score" id="score${i}">$${t.score}</div>
+            <div class="score-controls">
+                <button class="score-btn" onclick="event.stopPropagation(); adjustScore(${i}, -100)">-</button>
+                <button class="score-btn" onclick="event.stopPropagation(); adjustScore(${i}, 100)">+</button>
+            </div>
+        </div>
+    `).join('');
+}
+
+function selectTeam(idx) {
+    document.querySelectorAll('.team').forEach(t => t.classList.remove('active'));
+    document.getElementById('team' + idx).classList.add('active');
+}
+
+function renameTeam(idx, name) {
+    teams[idx].name = name.trim() || `Team ${idx + 1}`;
+}
+
+function adjustScore(idx, amount) {
+    teams[idx].score += amount;
+    document.getElementById('score' + idx).textContent = '$' + teams[idx].score;
+}
+
+function getActiveTeam() {
+    const active = document.querySelector('.team.active');
+    if (!active) return 0;
+    return parseInt(active.id.replace('team', ''));
+}
+
+function renderBoard() {
+    const board = document.getElementById('board');
+    let html = '<div class="category-row">';
+    BOARD.categories.forEach(cat => { html += `<div class="category-header">${cat}</div>`; });
+    html += '</div>';
+
+    for (let row = 0; row < 5; row++) {
+        html += '<div class="question-row">';
+        for (let col = 0; col < COLS; col++) {
+            const flatIdx = row * COLS + col;
+            const used = usedCells.has(flatIdx);
+            html += `<div class="cell ${used ? 'used' : ''}" onclick="openQuestion(${col}, ${row}, ${VALUES[row]}, ${flatIdx})">$${VALUES[row]}</div>`;
+        }
+        html += '</div>';
+    }
+    board.innerHTML = html;
+}
+
+function startGame() {
+    document.getElementById('splash').classList.add('hidden');
+    document.getElementById('gameContainer').classList.add('active');
+    initTeams();
+    renderScoreboard();
+    renderBoard();
+}
+
+function openQuestion(catIdx, qIdx, value, flatIdx) {
+    if (usedCells.has(flatIdx)) return;
+    usedCells.add(flatIdx);
+    currentValue = value;
+    renderBoard();
+
+    const qData = BOARD.questions[catIdx][qIdx];
+    if (DAILY_DOUBLES.has(flatIdx)) {
+        showDailyDouble(BOARD.categories[catIdx], value, qData);
+    } else {
+        showQuestionModal(BOARD.categories[catIdx], value, qData, false);
+    }
+}
+
+function showDailyDouble(category, value, qData) {
+    const dd = document.getElementById('ddFlash');
+    dd.classList.add('active');
+    setTimeout(() => {
+        dd.classList.remove('active');
+        showQuestionModal(category, value, qData, true);
+    }, 2000);
+}
+
+function showQuestionModal(category, value, qData, isDD) {
+    document.getElementById('modalCategory').textContent = category;
+    document.getElementById('modalValue').textContent = isDD ? 'DAILY DOUBLE!' : '$' + value;
+    document.getElementById('modalQuestion').innerHTML = qData.q;
+    document.getElementById('modalAnswerText').textContent = qData.a;
+    document.getElementById('modalExplanation').textContent = qData.ex;
+    document.getElementById('modalAnswer').classList.remove('visible');
+    document.getElementById('revealBtn').style.display = '';
+    document.getElementById('correctBtn').style.display = 'none';
+    document.getElementById('wrongBtn').style.display = 'none';
+    document.getElementById('modalOverlay').classList.add('active');
+}
+
+function revealAnswer() {
+    document.getElementById('modalAnswer').classList.add('visible');
+    document.getElementById('revealBtn').style.display = 'none';
+    document.getElementById('correctBtn').style.display = '';
+    document.getElementById('wrongBtn').style.display = '';
+}
+
+function markCorrect() {
+    const idx = getActiveTeam();
+    teams[idx].score += currentValue;
+    document.getElementById('score' + idx).textContent = '$' + teams[idx].score;
+    closeModal();
+}
+
+function markWrong() {
+    const idx = getActiveTeam();
+    teams[idx].score -= currentValue;
+    document.getElementById('score' + idx).textContent = '$' + teams[idx].score;
+    closeModal();
+}
+
+function closeModal() {
+    document.getElementById('modalOverlay').classList.remove('active');
+    checkRoundComplete();
+}
+
+function checkRoundComplete() {
+    if (usedCells.size === TOTAL_CELLS) {
+        document.getElementById('finalBtn').style.display = '';
+    }
+}
+
+function startFinalJeopardy() {
+    document.getElementById('gameContainer').classList.remove('active');
+    document.getElementById('finalContainer').classList.add('active');
+    document.getElementById('finalCategory').textContent = 'Category: ' + FINAL.category;
+    document.getElementById('finalQuestion').innerHTML = FINAL.q;
+    document.getElementById('finalAnswerText').textContent = FINAL.a;
+    document.getElementById('finalExplanation').textContent = FINAL.ex;
+    document.getElementById('finalAnswerBox').classList.remove('visible');
+    document.getElementById('finalRevealBtn').style.display = '';
+}
+
+function revealFinalAnswer() {
+    document.getElementById('finalAnswerBox').classList.add('visible');
+    document.getElementById('finalRevealBtn').style.display = 'none';
+}
+
+function backToBoard() {
+    document.getElementById('finalContainer').classList.remove('active');
+    document.getElementById('gameContainer').classList.add('active');
+}
+
+function resetGame() {
+    if (!confirm('Reset the entire game? All scores and progress will be lost.')) return;
+    usedCells = new Set();
+    document.getElementById('finalBtn').style.display = 'none';
+    initTeams();
+    renderScoreboard();
+    renderBoard();
+}
+</script>
+</body>
+</html>
