@@ -210,3 +210,4 @@
 ## nclex-management-of-care/
 
 - `index.html` — Redirecting to NCLEX-RN Management of Care Workbook (~200 tok)
+- `BIO189-Final-Exam-Holiday-Jeopardy.html` — BIO 189 Final Exam Jeopardy, Holiday/Christmas Edition; full final blueprint Modules 4-7 (ch 7-10); 6 festive categories x 5 ($100-$500) + Final Jeopardy, 30 ORIGINAL exam-secure clues (NOT transcribed from the final key/blueprint PDFs per tehrani-item-writer skill s13), evergreen/red/gold theme + CSS snowfall, 2 fixed Daily Doubles on the application clues; published directly to main 2026-12-13 at user's explicit request; linked from index.html (~11000 tok)
