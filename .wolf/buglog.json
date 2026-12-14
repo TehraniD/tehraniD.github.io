@@ -79,6 +79,54 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-11-18T13:50:00"
+    },
+    {
+      "id": "bug-005",
+      "timestamp": "2026-12-14T18:21:35Z",
+      "error_message": "Closing a clue without revealing burned it (marked used)",
+      "file": "BIO189-Merry-Molecules-Jeopardy.html",
+      "root_cause": "closeModal called finishTurn in both branches",
+      "fix": "mark used only when the answer was revealed or a team was awarded",
+      "tags": [
+        "jeopardy",
+        "modal",
+        "state"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-12-14T18:21:35Z"
+    },
+    {
+      "id": "bug-006",
+      "timestamp": "2026-12-14T18:21:35Z",
+      "error_message": "Final Showdown labeled 'Wager' but awarded a fixed +$1000 to one team",
+      "file": "BIO189-Merry-Molecules-Jeopardy.html",
+      "root_cause": "Final reused regular award buttons with v=1000",
+      "fix": "per-team wager inputs (cap: score or $1000), Correct/Wrong judging after reveal",
+      "tags": [
+        "jeopardy",
+        "final",
+        "wager"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-12-14T18:21:35Z"
+    },
+    {
+      "id": "bug-007",
+      "timestamp": "2026-12-14T18:21:35Z",
+      "error_message": "Final button usable before board clear; footer promised re-viewing used cards that openClue blocks; scores lost on refresh",
+      "file": "BIO189-Merry-Molecules-Jeopardy.html",
+      "root_cause": "no lock logic, stale footer copy, state only in JS vars",
+      "fix": "Final disabled until board clear with 'Out of time' link; footer rewritten; localStorage save/load with try/catch",
+      "tags": [
+        "jeopardy",
+        "persistence",
+        "copy"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-12-14T18:21:35Z"
     }
   ]
 }

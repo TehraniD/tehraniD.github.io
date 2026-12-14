@@ -16,6 +16,9 @@
 - **The user likes formula triangles** (cover-the-unknown) and asked for them across every three-quantity relationship, drawn large and precisely aligned.
 - **Verify every numeric answer by computation before publishing**, and state significant figures explicitly.
 
+- [2026-12-14] For BIO189-Merry-Molecules-Jeopardy.html the user asked for a direct URL only, no index.html card. The 'new page needs a homepage card' rule is the default; follow the user when they say direct URL only.
+- [2026-12-14] For user-supplied Jeopardy games with an embedded host key: the user chose to publish with the printable key and tie-breakers stripped and to keep the key as a separate instructor file. Clue answers inside a client-side game remain visible in page source; say so.
+
 ## Key Learnings
 
 - **Never claim a source was read when access failed.** `~/Downloads` on this machine intermittently returns `EPERM` (macOS TCC) even for files the user just attached, and even with a sandbox override — `.docx` and `.pdf` alike. When a source cannot be opened, say so plainly and build only from what is actually available; do not infer document contents from the filename.

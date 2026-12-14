@@ -1,0 +1,742 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Merry Molecules: Holiday Biology Game Show</title>
+<style>
+  :root{
+    --green-950:#062018; --green-900:#0a2f24; --green-800:#0e3d2f; --green-700:#14513f;
+    --red:#c1121f; --red-dark:#8a0d16; --gold:#f7c948; --gold-soft:#ffe9b8; --cream:#fff8ec;
+    --blue:#7fb3d5;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+    color:var(--cream);
+    background:
+      radial-gradient(1200px 600px at 15% -10%, #1b6b52 0%, transparent 60%),
+      radial-gradient(900px 500px at 110% 10%, #174a38 0%, transparent 55%),
+      linear-gradient(180deg,#0a2f24 0%, #062018 100%);
+    min-height:100vh;
+    overflow-x:hidden;
+  }
+  .snowfield{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+  .flake{position:absolute;top:-12vh;color:#fff;opacity:.8;animation:fall linear infinite;user-select:none}
+  @keyframes fall{to{transform:translateY(118vh) rotate(360deg)}}
+
+  header{position:relative;z-index:1;text-align:center;padding:26px 16px 6px}
+  .hat{font-size:44px;line-height:1;filter:drop-shadow(0 4px 10px rgba(0,0,0,.4))}
+  h1{
+    margin:6px 0 2px;font-family:Georgia,"Times New Roman",serif;
+    font-size:clamp(28px,4.4vw,54px);letter-spacing:.5px;
+    color:var(--gold);
+    text-shadow:0 0 22px rgba(247,201,72,.35), 0 3px 0 #6b4e07, 0 6px 18px rgba(0,0,0,.5);
+  }
+  .sub{margin:0;color:#cfe8dc;font-size:clamp(12px,1.5vw,16px);letter-spacing:.4px}
+  .howto{
+    margin:12px auto 0;max-width:880px;font-size:clamp(12px,1.3vw,14.5px);
+    color:#b9d6c8;background:rgba(6,32,24,.55);border:1px solid rgba(247,201,72,.25);
+    border-radius:12px;padding:10px 16px;line-height:1.5;
+  }
+  .howto b{color:var(--gold-soft)}
+
+  main{position:relative;z-index:1;max-width:1280px;margin:0 auto;padding:14px 18px 60px}
+
+  /* ---------- Scoreboard ---------- */
+  .scoreboard{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:16px 0 14px}
+  .team{
+    display:flex;align-items:center;gap:10px;flex:1 1 240px;max-width:360px;
+    background:linear-gradient(180deg,rgba(20,81,63,.95),rgba(10,47,36,.95));
+    border:2px solid rgba(247,201,72,.35);border-radius:14px;padding:10px 12px;
+  }
+  .team input{
+    flex:1;min-width:0;background:transparent;border:none;color:var(--cream);
+    font-weight:700;font-size:15px;font-family:inherit;outline:none;
+    border-bottom:1px dashed rgba(255,248,236,.25);padding:2px 0;
+  }
+  .team input:focus{border-bottom-color:var(--gold)}
+  .tscore{font-family:Georgia,serif;font-weight:700;font-size:22px;color:var(--gold);min-width:74px;text-align:right}
+  .tbtns{display:flex;gap:4px}
+  .tbtns button{
+    background:rgba(255,248,236,.08);color:#d8ece3;border:1px solid rgba(255,248,236,.2);
+    border-radius:8px;font-size:11px;padding:4px 6px;cursor:pointer;
+  }
+  .tbtns button:hover{background:rgba(247,201,72,.18);color:var(--gold)}
+
+  /* ---------- Board ---------- */
+  .boardwrap{overflow-x:auto;padding-bottom:6px}
+  .board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;min-width:660px}
+  .col{display:flex;flex-direction:column;gap:10px}
+  .cat{
+    min-height:92px;display:flex;align-items:center;justify-content:center;text-align:center;
+    background:linear-gradient(180deg,#d51a28,#9c0f1a);
+    border:2px solid rgba(247,201,72,.55);border-radius:12px;
+    font-family:Georgia,serif;font-weight:700;font-size:clamp(11px,1.15vw,15px);
+    line-height:1.25;padding:8px 6px;color:#fff;
+    text-shadow:0 1px 2px rgba(0,0,0,.45);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.25), 0 6px 14px rgba(0,0,0,.35);
+  }
+  .val{
+    flex:1;min-height:74px;cursor:pointer;font-family:Georgia,serif;
+    font-size:clamp(15px,2vw,30px);font-weight:800;color:var(--gold);
+    background:linear-gradient(180deg,var(--green-700),var(--green-900));
+    border:2px solid rgba(247,201,72,.35);border-radius:12px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.12), 0 6px 14px rgba(0,0,0,.32);
+    transition:transform .12s ease, box-shadow .12s ease, border-color .12s ease;
+    letter-spacing:.5px;
+  }
+  .val:hover{transform:translateY(-2px);border-color:var(--gold);box-shadow:0 0 0 2px rgba(247,201,72,.35), 0 10px 20px rgba(0,0,0,.45)}
+  .val.used{
+    color:rgba(255,248,236,.16);background:rgba(10,47,36,.45);
+    border-color:rgba(255,248,236,.08);box-shadow:none;cursor:default;text-decoration:line-through;
+  }
+  .val.used:hover{transform:none;box-shadow:none}
+
+  .finals{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:18px 0 8px}
+  .btn{
+    font-family:inherit;font-weight:800;font-size:15px;letter-spacing:.3px;
+    border-radius:12px;padding:13px 22px;cursor:pointer;border:2px solid var(--gold);
+    transition:transform .1s ease, filter .1s ease;
+  }
+  .btn:hover{transform:translateY(-2px);filter:brightness(1.08)}
+  .btn-primary{background:linear-gradient(180deg,#d51a28,#9c0f1a);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+  .btn-ghost{background:transparent;color:var(--gold)}
+
+  .remaining{text-align:center;color:#a9c9bb;font-size:13px;margin:6px 0 0}
+
+  /* ---------- Modal ---------- */
+  .modal{
+    position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;
+    background:rgba(3,18,13,.82);backdrop-filter:blur(4px);padding:18px;
+  }
+  .modal[hidden]{display:none}
+  .card{
+    width:min(920px,100%);max-height:90vh;overflow:auto;
+    background:linear-gradient(165deg,#15543f,#0a3529 70%);
+    border:3px solid var(--gold);border-radius:20px;
+    box-shadow:0 0 60px rgba(247,201,72,.18), 0 22px 50px rgba(0,0,0,.55);
+    padding:26px 30px 22px;position:relative;
+  }
+  .card::before{
+    content:"❄";position:absolute;top:10px;right:16px;font-size:22px;color:rgba(247,201,72,.4);
+  }
+  .mhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+  .mcat{font-family:Georgia,serif;font-weight:700;color:var(--gold);font-size:15px;letter-spacing:.4px}
+  .mval{display:flex;gap:8px;align-items:center}
+  .chip{font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;padding:3px 9px;border-radius:999px}
+  .chip.f{background:rgba(127,179,213,.18);color:#bfe0f2;border:1px solid rgba(127,179,213,.45)}
+  .chip.a{background:rgba(247,201,72,.16);color:var(--gold-soft);border:1px solid rgba(247,201,72,.5)}
+  .chip.x{background:rgba(193,18,31,.2);color:#ffb3b8;border:1px solid rgba(255,150,156,.45)}
+  .money{font-family:Georgia,serif;font-weight:800;color:var(--gold);font-size:22px}
+
+  .clue{font-family:Georgia,serif;font-size:clamp(18px,2.2vw,26px);line-height:1.5;margin:8px 0 18px;color:#fffdf6}
+  .answerbox{border-top:2px dashed rgba(247,201,72,.45);padding-top:16px;margin-top:4px}
+  .answerbox[hidden]{display:none}
+  .alabel{font-size:11px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:#9fd3bb;margin:0 0 4px}
+  .atext{font-size:clamp(16px,2vw,22px);font-weight:700;line-height:1.45;margin:0 0 14px;color:#fff}
+  .obj{
+    background:rgba(6,32,24,.6);border:1px solid rgba(247,201,72,.28);border-radius:10px;
+    padding:10px 14px;margin:0;color:var(--gold-soft);font-size:14.5px;line-height:1.5;
+  }
+  .obj b{color:var(--gold)}
+  .macts{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;align-items:center}
+  .awards{display:flex;gap:8px;flex-wrap:wrap}
+  .awards[hidden]{display:none}
+  .awards .btn{padding:10px 14px;font-size:13.5px}
+  .closebtn{margin-left:auto}
+
+  .btn:disabled{opacity:.45;cursor:not-allowed;transform:none;filter:none}
+  .linkbtn{background:none;border:none;color:var(--gold-soft);text-decoration:underline;cursor:pointer;font:inherit;font-size:13px;padding:0 4px}
+  .linkbtn[hidden]{display:none}
+
+  /* ---------- Award rows ---------- */
+  .awards{flex-direction:column;align-items:stretch;flex:1 1 100%}
+  .trow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .trow .tname{min-width:130px;font-weight:700;color:#fff}
+  .trow .btn{padding:9px 13px;font-size:13.5px}
+  .btn-minus{background:rgba(193,18,31,.18);color:#ffd0d3;border-color:rgba(255,150,156,.6)}
+  .wager{width:110px;padding:8px 10px;border-radius:10px;border:2px solid rgba(247,201,72,.5);background:rgba(6,32,24,.7);color:#fff;font:inherit;font-weight:700}
+  .wnote{font-size:12.5px;color:#a9c9bb;margin:0 0 4px}
+  .tstatus{font-size:13px;color:var(--gold-soft)}
+  .footer{text-align:center;color:#7fa898;font-size:12px;margin-top:34px;line-height:1.6}
+
+  @media (max-width:760px){
+    .board{min-width:600px;gap:6px}
+    .col{gap:6px}
+    .cat{min-height:78px;font-size:10.5px;padding:6px 4px}
+    .val{min-height:60px;font-size:14px}
+    .card{padding:18px 16px}
+    .closebtn{margin-left:0}
+  }
+  @media print{
+    .snowfield,.modal,.finals,.tbtns{display:none!important}
+  }
+</style>
+</head>
+<body>
+<div class="snowfield" id="snow"></div>
+
+<header>
+  <div class="hat">🎅</div>
+  <h1>Merry Molecules</h1>
+  <p class="sub">A Holiday Biology Game Show · DNA · Replication · Gene Expression · Genetics · Meiosis</p>
+  <p class="howto">
+    <b>How to play:</b> pick a team member to choose a dollar value → read the clue aloud →
+    hit <b>Reveal Answer &amp; Objective</b> → award the points to the team that got it right
+    (use <b>Wrong</b> to take the value from a team that missed).
+    Five categories, five clues each, then the <b>Final Showdown</b>. Every answer box names the
+    learning target it tests, so the review stays on the objective, not the wording.
+  </p>
+</header>
+
+<main>
+  <section class="scoreboard" aria-label="Scoreboard">
+    <div class="team">
+      <span aria-hidden="true" style="font-size:20px">🦌</span>
+      <input value="Team Reindeer" aria-label="Team 1 name" spellcheck="false">
+      <span class="tscore" id="s0">$0</span>
+      <span class="tbtns">
+        <button data-adj="0" data-amt="-100" aria-label="Subtract 100 from team 1">−100</button>
+        <button data-adj="0" data-amt="100" aria-label="Add 100 to team 1">+100</button>
+      </span>
+    </div>
+    <div class="team">
+      <span aria-hidden="true" style="font-size:20px">🧝</span>
+      <input value="Team Elves" aria-label="Team 2 name" spellcheck="false">
+      <span class="tscore" id="s1">$0</span>
+      <span class="tbtns">
+        <button data-adj="1" data-amt="-100" aria-label="Subtract 100 from team 2">−100</button>
+        <button data-adj="1" data-amt="100" aria-label="Add 100 to team 2">+100</button>
+      </span>
+    </div>
+    <div class="team">
+      <span aria-hidden="true" style="font-size:20px">⛄</span>
+      <input value="Team Snowmen" aria-label="Team 3 name" spellcheck="false">
+      <span class="tscore" id="s2">$0</span>
+      <span class="tbtns">
+        <button data-adj="2" data-amt="-100" aria-label="Subtract 100 from team 3">−100</button>
+        <button data-adj="2" data-amt="100" aria-label="Add 100 to team 3">+100</button>
+      </span>
+    </div>
+  </section>
+
+  <div class="boardwrap">
+    <div class="board" id="board"></div>
+  </div>
+
+  <div class="finals">
+    <button class="btn btn-primary" id="finalBtn">🎁 Final Showdown</button>
+    <button class="btn btn-ghost" id="resetBtn">🔄 New Game</button>
+  </div>
+  <p class="remaining"><span id="remaining"></span> <button type="button" class="linkbtn" id="skipFinal" hidden>Out of time? Open the Final now</button></p>
+
+  <p class="footer">
+    Merry Molecules · a holiday review game · every clue tests a stated learning target<br>
+    Closing a clue before revealing the answer puts it back on the board. Scores and used clues are saved in this browser until you press New Game.
+  </p>
+</main>
+
+<!-- Modal -->
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mCat">
+  <div class="card">
+    <div class="mhead">
+      <span class="mcat" id="mCat"></span>
+      <span class="mval">
+        <span class="chip" id="mChip"></span>
+        <span class="money" id="mMoney"></span>
+      </span>
+    </div>
+    <p class="clue" id="mClue"></p>
+
+    <div class="answerbox" id="answerBox" hidden>
+      <p class="alabel">Correct answer</p>
+      <p class="atext" id="mAnswer"></p>
+      <p class="alabel">Objective: why this is correct</p>
+      <p class="obj" id="mObj"></p>
+    </div>
+
+    <div class="macts">
+      <button class="btn btn-primary" id="revealBtn">Reveal Answer &amp; Objective</button>
+      <div class="awards" id="awards" hidden></div>
+      <button class="btn btn-ghost closebtn" id="closeBtn">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var CATS = [
+    {
+      cat: "🎄 Santa's DNA Blueprint",
+      clues: [
+        { v:200, d:"Foundation",
+          q:"The workshop's blueprint of life uses four letters. In DNA, which base pairs with adenine and which pairs with guanine, and which base appears in RNA but never in DNA?",
+          a:"A pairs with T (thymine); G pairs with C (cytosine). RNA uses uracil (U) instead of thymine.",
+          o:"Apply Chargaff's base-pairing rules and separate the RNA base set from the DNA base set." },
+        { v:400, d:"Foundation",
+          q:"Santa's DNA is a two-stranded ladder; his mRNA is a one-way copy. Name three structural differences between DNA and RNA.",
+          a:"DNA is a double helix (two strands) while RNA is usually single-stranded. DNA's sugar is deoxyribose; RNA's is ribose. DNA uses thymine; RNA uses uracil.",
+          o:"Compare DNA and RNA structure, and explain what each molecule is for." },
+        { v:600, d:"Foundation",
+          q:"Two men are famous for the double-helix model, but the critical photograph was taken by someone else. Whose image revealed DNA's helical shape, and what imaging technique produced it?",
+          a:"Rosalind Franklin, using X-ray diffraction (X-ray crystallography). The image is known as Photo 51.",
+          o:"Attribute the evidence: Franklin (X-ray crystallography), Watson & Crick (the model), Chargaff (base rules), Hershey & Chase (DNA is the genetic material)." },
+        { v:800, d:"Application",
+          q:"A candy-cane DNA sample is 22% guanine. What percentage of its bases is adenine? Show your logic.",
+          a:"28%. Guanine equals cytosine, so cytosine is also 22%, so 44% together. The remaining 56% splits evenly between adenine and thymine: 28% each.",
+          o:"Apply Chargaff's rules quantitatively: G = C, A = T, and the four bases sum to 100%." },
+        { v:1000, d:"Analysis",
+          q:"In 1952 two researchers let bacteriophages infect bacteria and tracked which molecule went inside. Name the pair and state what the result proved.",
+          a:"Hershey and Chase. It proved that DNA, not protein, is injected into the bacteria, so DNA is the genetic material.",
+          o:"Explain the experiment that established DNA as the hereditary material." }
+      ]
+    },
+    {
+      cat: "🦌 Rudolph's Replication Workshop",
+      clues: [
+        { v:200, d:"Foundation",
+          q:"Rudolph's cells copy their DNA before they divide. In which phase of the cell cycle does that copying happen, and which phase is the long stretch of growth and preparation that fills most of a cell's life?",
+          a:"DNA is copied during S phase of interphase. Interphase (G1, S, G2) is the longest stage: the cell is busy growing, copying its DNA and preparing to divide, so it is not a resting stage. Mitosis (M phase) follows it.",
+          o:"Place DNA replication in the cell cycle (S phase) and know interphase is the longest stage." },
+        { v:400, d:"Foundation",
+          q:"A replication recipe needs four crew members: an unwinder, a primer-maker, a builder, and a sealer. Name the enzyme that does each job.",
+          a:"Helicase unwinds the helix; primase lays down the primer; DNA polymerase adds complementary nucleotides to build the new strand; ligase seals the gaps in the sugar-phosphate backbone.",
+          o:"Identify replication enzymes and their roles, and define a primer as the short starting strand polymerase needs." },
+        { v:600, d:"Application",
+          q:"Put the four stages of mitosis in order, then name the stage where chromosomes line up along the equator and the final stage before the cytoplasm splits.",
+          a:"Prophase → Metaphase → Anaphase → Telophase. Chromosomes line up at the equator in metaphase; telophase is the last mitotic stage, then cytokinesis divides the cytoplasm.",
+          o:"Order the mitotic stages and identify each one's landmark event." },
+        { v:800, d:"Application",
+          q:"Every finished DNA double helix keeps one old strand and gains one new strand. Name the model that describes this, and explain what that pattern proves about how the new strand was built.",
+          a:"It is the semiconservative model: each new helix is half old template and half new copy. The new strand was built by reading the old strand and adding complementary nucleotides to it.",
+          o:"Explain semiconservative replication and why it means each daughter helix carries one original strand." },
+        { v:1000, d:"Analysis",
+          q:"Two lumps of tissue reach the lab bench: a wart that stays put, and a growth that invades nearby tissue. Name both kinds of tumor, name the gene class that pushes a cell into uncontrolled mitosis, and explain why HeLa cells can be kept growing in a lab indefinitely.",
+          a:"Benign (the wart, which stays contained) and malignant (invasive). An oncogene is a mutated gene that drives uncontrolled mitosis. HeLa cells are cancer cells: they divide without limit, which is why they are used for vaccine development and drug testing.",
+          o:"Distinguish benign from malignant tumors, define oncogene, and explain HeLa cells' research value." }
+      ]
+    },
+    {
+      cat: "❄️ Snowflake Gene Expression",
+      clues: [
+        { v:200, d:"Foundation",
+          q:"Which enzyme copies a gene into mRNA inside a eukaryotic cell, and which molecule carries the finished copy out of the nucleus?",
+          a:"RNA polymerase builds the mRNA; mRNA carries the message out of the nucleus to the ribosome.",
+          o:"Identify RNA polymerase as the transcription enzyme and mRNA as the transcript." },
+        { v:400, d:"Foundation",
+          q:"A fresh mRNA transcript arrives with coding chunks and interrupting chunks. Name both kinds, say which one is spliced out, and which one ends up coding amino acids.",
+          a:"Exons are the coding pieces that stay and code the amino acid sequence; introns are non-coding and are spliced out. A cap and a tail are also added during processing.",
+          o:"Explain mRNA processing and the difference in role between exons and introns." },
+        { v:600, d:"Foundation",
+          q:"Translation uses two three-letter codes that fit together like a key and lock. Name the code on mRNA, the code on tRNA, and the molecule that physically carries the amino acid to the ribosome.",
+          a:"Codon (on mRNA) pairs with anticodon (on tRNA); tRNA delivers the amino acid to the ribosome.",
+          o:"Define codon and anticodon and explain tRNA's job in translation." },
+        { v:800, d:"Application",
+          q:"Three mutations knock at the door: one swaps a letter, one drops a letter, one adds a letter. Name all three, and say which two usually wreck the protein by shifting the reading frame.",
+          a:"Substitution (one base swapped), deletion (a base removed), insertion (a base added). Deletion and insertion shift the reading frame; a substitution may change only one amino acid, or none, if it is silent.",
+          o:"Classify substitution, deletion and insertion mutations and predict their effect on the reading frame and the protein." },
+        { v:1000, d:"Analysis",
+          q:"A DNA template strand reads 3'-TACGGATCC-5'. Write the mRNA it produces (5' to 3') and name the amino acid coded by the first codon.",
+          a:"5'-AUGCCUAGG-3'. The first codon, AUG, codes methionine, the start codon.",
+          o:"Apply complementary base pairing in transcription (A-U, C-G, antiparallel) and recognize AUG as start/methionine." }
+      ]
+    },
+    {
+      cat: "🍪 Gingerbread Genetics",
+      clues: [
+        { v:200, d:"Foundation",
+          q:"Three vocabulary cookies come out of the oven. Give the term for the visible trait, the term for the allele combination, and the term for two identical alleles.",
+          a:"Phenotype = the observable trait; genotype = the allele combination; homozygous = two identical alleles (heterozygous means two different alleles).",
+          o:"Define phenotype, genotype, homozygous, and heterozygous." },
+        { v:400, d:"Foundation",
+          q:"A recessive trait stays hidden unless what is true? Give the only genotype that shows a recessive phenotype, and explain why an Aa parent still looks dominant.",
+          a:"Only aa shows the recessive phenotype. In Aa, the dominant allele masks the recessive one, so the parent looks dominant but is a carrier.",
+          o:"Relate genotype to phenotype for recessive traits and explain carriers." },
+        { v:600, d:"Application",
+          q:"Cross two gingerbread reindeer that are both heterozygous at one gene: Aa × Aa. Give the genotype ratio and the phenotype ratio.",
+          a:"Genotypes 1 AA : 2 Aa : 1 aa; phenotypes 3 dominant : 1 recessive (75% dominant, 25% recessive).",
+          o:"Solve a monohybrid cross and interpret genotype and phenotype ratios." },
+        { v:800, d:"Application",
+          q:"One gingerbread reindeer parent is a carrier (Tt) for a recessive condition; the other parent is affected (tt). What is the chance each calf is affected? Show the square, and say how this differs from two carriers.",
+          a:"50%. Crossing Tt × tt gives Tt, Tt, tt, tt: half affected (tt) and half carriers (Tt), with no TT calves. Two carriers (Tt × Tt) give only a 25% chance of an affected calf.",
+          o:"Calculate autosomal recessive risk when one parent is affected, and contrast it with a carrier × carrier cross." },
+        { v:1000, d:"Analysis",
+          q:"Snowdad has type B blood and Snowmom has type A. Can their snowkid be type O? Explain what must be true about both parents' genotypes.",
+          a:"Yes, if both parents are heterozygous: I-B i × I-A i. A child who inherits i from each parent is ii, which is type O. If either parent is homozygous, type O is impossible.",
+          o:"Model ABO codominant inheritance with multiple alleles." }
+      ]
+    },
+    {
+      cat: "🌿 Mistletoe Meiosis & Chromosome Chaos",
+      clues: [
+        { v:200, d:"Foundation",
+          q:"A parent cell with 46 chromosomes runs through meiosis. How many daughter cells come out, how many chromosomes does each hold, and are they diploid or haploid?",
+          a:"Four daughter cells, 23 chromosomes each, haploid (one set per cell). (Mitosis, by comparison, makes two identical diploid cells.)",
+          o:"Compare the outcomes of meiosis and mitosis." },
+        { v:400, d:"Foundation",
+          q:"Name the process in which homologous chromosomes swap segments, say which stage it happens in, and explain why it matters for genetic variety.",
+          a:"Crossing over; it happens in prophase I. It produces new combinations of alleles on each chromosome, which is genetic variation.",
+          o:"Explain crossing over and identify its purpose in meiosis I." },
+        { v:600, d:"Application",
+          q:"In one division, homologous chromosomes pair up in two rows at the equator; in the other, single chromosomes line up in one row. Name both stages and the division each belongs to.",
+          a:"Metaphase I: homologous pairs in two rows, in meiosis I. Metaphase II: individual chromosomes in one row, in meiosis II. (Mitosis also lines up single chromosomes in one row.)",
+          o:"Distinguish meiosis I from meiosis II by how chromosomes align at the equator." },
+        { v:800, d:"Application",
+          q:"One karyotype shows three copies of chromosome 21; another shows 45 chromosomes with a single X. Name both conditions and the error they share.",
+          a:"Trisomy 21 (Down syndrome) and Turner syndrome (45,X). The shared error is nondisjunction: chromosomes fail to separate during meiosis, so a gamete carries an extra or a missing chromosome. Nondisjunction causes most cases; a few Down syndrome cases come from a translocation, and some Turner cases from losing an X after fertilization.",
+          o:"Connect nondisjunction to aneuploidy conditions such as Down and Turner syndromes." },
+        { v:1000, d:"Analysis",
+          q:"A carrier mother (X-C X-c) and an unaffected father (X-C Y) have children. What fraction of sons are colorblind, what fraction of daughters are carriers, and why do males show X-linked recessive traits more often?",
+          a:"Half the sons are colorblind (X-c Y) and half are unaffected; half the daughters are carriers (X-C X-c) and half are non-carriers. Males have only one X chromosome, so a single recessive allele is enough to show the trait.",
+          o:"Predict X-linked recessive outcomes and explain male hemizygosity." }
+      ]
+    }
+  ];
+
+  var FINAL = {
+    cat: "🎁 Final Showdown: All Wrapped Up",
+    q: "Two structures keep the genetic gift-wrap organized: the spool proteins that DNA winds around, and the pinch-point that holds sister chromatids together. Name both, and name the image that displays a person's full set of chromosomes.",
+    a: "Histones (spool proteins DNA wraps around); the centromere (holds sister chromatids together); a karyotype (an image of a person's chromosome complement).",
+    o: "Identify chromosome structure components (DNA + histones, sister chromatids joined at the centromere) and define karyotype."
+  };
+
+  var TEAMS = [
+    { key: 0, label: "Team Reindeer", color: "#e0565f" },
+    { key: 1, label: "Team Elves", color: "#5fbf8f" },
+    { key: 2, label: "Team Snowmen", color: "#7fb3d5" }
+  ];
+  var STORE = "merryMolecules.v1";
+
+  var scores = [0, 0, 0];
+  var used = {};           // "ci-qi" -> true
+  var finalDone = false;
+  var current = null;      // {ci, qi, v, isFinal}
+  var revealed = false;
+  var finalMarked = [false, false, false];
+
+  var boardEl = document.getElementById("board");
+  var modal = document.getElementById("modal");
+  var mCat = document.getElementById("mCat");
+  var mChip = document.getElementById("mChip");
+  var mMoney = document.getElementById("mMoney");
+  var mClue = document.getElementById("mClue");
+  var answerBox = document.getElementById("answerBox");
+  var mAnswer = document.getElementById("mAnswer");
+  var mObj = document.getElementById("mObj");
+  var revealBtn = document.getElementById("revealBtn");
+  var awardsEl = document.getElementById("awards");
+  var closeBtn = document.getElementById("closeBtn");
+  var remainingEl = document.getElementById("remaining");
+  var finalBtn = document.getElementById("finalBtn");
+  var skipFinal = document.getElementById("skipFinal");
+  var nameInputs = document.querySelectorAll(".team input");
+
+  function teamName(k){
+    var v = nameInputs[k] ? nameInputs[k].value.trim() : "";
+    return v || TEAMS[k].label;
+  }
+
+  /* ---------- Saved state (this browser only) ---------- */
+  function save(){
+    try {
+      localStorage.setItem(STORE, JSON.stringify({
+        scores: scores, used: used, finalDone: finalDone,
+        names: [0, 1, 2].map(function(k){ return nameInputs[k].value; })
+      }));
+    } catch (e) {}
+  }
+  function load(){
+    try {
+      var s = JSON.parse(localStorage.getItem(STORE) || "null");
+      if (!s) return;
+      if (Array.isArray(s.scores) && s.scores.length === 3) {
+        scores = s.scores.map(function(n){ n = Number(n); return isFinite(n) ? n : 0; });
+      }
+      if (s.used && typeof s.used === "object") {
+        Object.keys(s.used).forEach(function(k){
+          var m = /^(\d+)-(\d+)$/.exec(k);
+          if (m && CATS[+m[1]] && CATS[+m[1]].clues[+m[2]]) used[k] = true;
+        });
+      }
+      finalDone = !!s.finalDone;
+      if (Array.isArray(s.names)) {
+        for (var k = 0; k < 3; k++) {
+          if (typeof s.names[k] === "string" && s.names[k].trim()) nameInputs[k].value = s.names[k].slice(0, 40);
+        }
+      }
+    } catch (e) {}
+  }
+
+  /* ---------- Snowfall ---------- */
+  (function snow(){
+    var field = document.getElementById("snow");
+    var glyphs = ["❄", "❅", "❆", "•"];
+    for (var i = 0; i < 46; i++) {
+      var s = document.createElement("span");
+      s.className = "flake";
+      s.textContent = glyphs[Math.floor(Math.random() * glyphs.length)];
+      s.style.left = (Math.random() * 100) + "vw";
+      s.style.fontSize = (6 + Math.random() * 12) + "px";
+      s.style.animationDuration = (9 + Math.random() * 14) + "s";
+      s.style.animationDelay = (-Math.random() * 20) + "s";
+      s.style.opacity = (0.35 + Math.random() * 0.5).toFixed(2);
+      field.appendChild(s);
+    }
+  })();
+
+  /* ---------- Board ---------- */
+  function buildBoard(){
+    boardEl.innerHTML = "";
+    CATS.forEach(function(cat, ci){
+      var col = document.createElement("div");
+      col.className = "col";
+      var h = document.createElement("div");
+      h.className = "cat";
+      h.textContent = cat.cat;
+      col.appendChild(h);
+      cat.clues.forEach(function(c, qi){
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "val";
+        b.textContent = "$" + c.v;
+        b.dataset.ci = ci;
+        b.dataset.qi = qi;
+        b.addEventListener("click", function(){ openClue(ci, qi); });
+        col.appendChild(b);
+      });
+      boardEl.appendChild(col);
+    });
+    refreshUsed();
+  }
+
+  function cellKey(ci, qi){ return ci + "-" + qi; }
+
+  function markUsed(ci, qi){
+    used[cellKey(ci, qi)] = true;
+    refreshUsed();
+    save();
+  }
+
+  function refreshUsed(){
+    var cells = boardEl.querySelectorAll(".val");
+    for (var i = 0; i < cells.length; i++){
+      var k = cellKey(cells[i].dataset.ci, cells[i].dataset.qi);
+      var u = !!used[k];
+      cells[i].classList.toggle("used", u);
+      cells[i].disabled = u;
+      cells[i].setAttribute("aria-label", cells[i].textContent + (u ? " (used)" : ""));
+    }
+    var total = 0;
+    CATS.forEach(function(c){ total += c.clues.length; });
+    var left = Math.max(0, total - Object.keys(used).length);
+    if (finalDone) {
+      remainingEl.textContent = "Final Showdown played. Press New Game to start over.";
+    } else if (left > 0) {
+      remainingEl.textContent = left + (left === 1 ? " clue" : " clues") + " remaining · the Final Showdown unlocks when the board is clear.";
+    } else {
+      remainingEl.textContent = "Board cleared! 🎁 Time for the Final Showdown.";
+    }
+    finalBtn.disabled = finalDone || left > 0;
+    skipFinal.hidden = finalDone || left === 0;
+  }
+
+  /* ---------- Modal ---------- */
+  function openClue(ci, qi){
+    if (used[cellKey(ci, qi)]) return;
+    var c = CATS[ci].clues[qi];
+    current = { ci: ci, qi: qi, v: c.v, isFinal: false };
+    showCard(CATS[ci].cat, "$" + c.v, c.q, c.a, c.o, c.d);
+  }
+
+  function openFinal(){
+    if (finalDone) return;
+    current = { ci: -1, qi: -1, v: 0, isFinal: true };
+    finalMarked = [false, false, false];
+    showCard(FINAL.cat, "Wager", FINAL.q, FINAL.a, FINAL.o, "Analysis");
+  }
+
+  function chipClass(d){
+    return d === "Foundation" ? "f" : (d === "Application" ? "a" : "x");
+  }
+
+  function showCard(catName, money, q, a, o, d){
+    mCat.textContent = catName;
+    mMoney.textContent = money;
+    mChip.textContent = d;
+    mChip.className = "chip " + chipClass(d);
+    mClue.textContent = q;
+    mAnswer.textContent = a;
+    mObj.textContent = o;
+    answerBox.hidden = true;
+    revealBtn.style.display = "";
+    revealed = false;
+    if (current.isFinal) {
+      buildFinalRows();
+      awardsEl.hidden = false;   // wagers are entered before the reveal
+    } else {
+      buildAwardRows(current.v);
+      awardsEl.hidden = true;
+    }
+    modal.hidden = false;
+    revealBtn.focus();
+  }
+
+  revealBtn.addEventListener("click", function(){
+    answerBox.hidden = false;
+    revealBtn.style.display = "none";
+    awardsEl.hidden = false;
+    revealed = true;
+    if (current && current.isFinal) {
+      awardsEl.querySelectorAll("button[data-judge]").forEach(function(b){ b.disabled = false; });
+      awardsEl.querySelectorAll(".wager").forEach(function(w){ w.disabled = true; });
+    }
+  });
+
+  function makeBtn(text, cls, color){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "btn " + (cls || "");
+    if (color) {
+      b.style.borderColor = color;
+      b.style.background = "rgba(255,248,236,.06)";
+      b.style.color = "#fff";
+    }
+    b.textContent = text;
+    return b;
+  }
+
+  // Regular clue: one team scores (+value, ends the turn); wrong answers can lose the value first.
+  function buildAwardRows(value){
+    awardsEl.innerHTML = "";
+    TEAMS.forEach(function(t){
+      var row = document.createElement("div");
+      row.className = "trow";
+      var plus = makeBtn(teamName(t.key) + "  +$" + value, "", t.color);
+      plus.addEventListener("click", function(){
+        scores[t.key] += value;
+        updateScores();
+        markUsed(current.ci, current.qi);
+        hideModal();
+      });
+      var minus = makeBtn("Wrong  −$" + value, "btn-minus");
+      minus.setAttribute("aria-label", "Subtract " + value + " from " + teamName(t.key));
+      minus.addEventListener("click", function(){
+        scores[t.key] -= value;
+        updateScores();
+        save();
+        minus.disabled = true;
+      });
+      row.appendChild(plus);
+      row.appendChild(minus);
+      awardsEl.appendChild(row);
+    });
+  }
+
+  function maxWager(k){ return Math.max(scores[k], 1000); }
+
+  // Final: each team wagers before the reveal, then is judged right or wrong.
+  function buildFinalRows(){
+    awardsEl.innerHTML = "";
+    var note = document.createElement("p");
+    note.className = "wnote";
+    note.textContent = "Enter each team's wager before revealing: up to the team's score, or up to $1000 if the team has less than that.";
+    awardsEl.appendChild(note);
+    TEAMS.forEach(function(t){
+      var k = t.key;
+      var row = document.createElement("div");
+      row.className = "trow";
+      var nm = document.createElement("span");
+      nm.className = "tname";
+      nm.textContent = teamName(k);
+      var w = document.createElement("input");
+      w.type = "number"; w.min = "0"; w.step = "100"; w.max = String(maxWager(k));
+      w.value = "0"; w.className = "wager";
+      w.setAttribute("aria-label", "Wager for " + teamName(k));
+      w.addEventListener("change", function(){
+        var n = Math.floor(Number(w.value));
+        if (!isFinite(n) || n < 0) n = 0;
+        w.value = String(Math.min(n, maxWager(k)));
+      });
+      var status = document.createElement("span");
+      status.className = "tstatus";
+      var right = makeBtn("✓ Correct", "", t.color);
+      var wrong = makeBtn("✗ Wrong", "btn-minus");
+      right.dataset.judge = "1"; wrong.dataset.judge = "1";
+      right.disabled = true; wrong.disabled = true;
+      function judge(sign){
+        if (finalMarked[k]) return;
+        var n = Math.min(Math.max(0, Math.floor(Number(w.value)) || 0), maxWager(k));
+        scores[k] += sign * n;
+        finalMarked[k] = true;
+        finalDone = true;
+        right.disabled = true; wrong.disabled = true;
+        status.textContent = (sign > 0 ? "+$" : "−$") + n;
+        updateScores();
+        refreshUsed();
+        save();
+      }
+      right.addEventListener("click", function(){ judge(1); });
+      wrong.addEventListener("click", function(){ judge(-1); });
+      row.appendChild(nm); row.appendChild(w); row.appendChild(right); row.appendChild(wrong); row.appendChild(status);
+      awardsEl.appendChild(row);
+    });
+  }
+
+  function hideModal(){
+    modal.hidden = true;
+    current = null;
+    revealed = false;
+  }
+
+  // Closing marks a regular clue used only if its answer was revealed.
+  function closeModal(){
+    if (current && !current.isFinal && revealed) markUsed(current.ci, current.qi);
+    hideModal();
+  }
+
+  closeBtn.addEventListener("click", closeModal);
+  document.addEventListener("keydown", function(e){
+    if (e.key === "Escape" && !modal.hidden) closeModal();
+  });
+
+  /* ---------- Scores ---------- */
+  function fmt(n){ return (n < 0 ? "-$" : "$") + Math.abs(n); }
+  function updateScores(){
+    for (var i = 0; i < 3; i++) document.getElementById("s" + i).textContent = fmt(scores[i]);
+  }
+
+  document.querySelectorAll(".tbtns button").forEach(function(b){
+    b.addEventListener("click", function(){
+      var i = parseInt(b.dataset.adj, 10);
+      scores[i] += parseInt(b.dataset.amt, 10);
+      updateScores();
+      save();
+    });
+  });
+  for (var n = 0; n < nameInputs.length; n++) nameInputs[n].addEventListener("input", save);
+
+  /* ---------- Buttons ---------- */
+  finalBtn.addEventListener("click", openFinal);
+  skipFinal.addEventListener("click", openFinal);
+
+  document.getElementById("resetBtn").addEventListener("click", function(){
+    scores = [0, 0, 0];
+    used = {};
+    finalDone = false;
+    hideModal();
+    updateScores();
+    refreshUsed();
+    save();
+  });
+
+  load();
+  buildBoard();
+  updateScores();
+})();
+</script>
+</body>
+</html>
