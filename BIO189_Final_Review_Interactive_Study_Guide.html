@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BIO-189 Final Review - Molecular Genetics & Inheritance</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,400;0,700;0,900;1,400&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --blue:#1f6feb;   --blue-dk:#13448f;  --blue-bg:#eaf2ff;  --blue-soft:#f4f8ff;
+    --green:#1f9d57;  --green-dk:#116236; --green-bg:#e8f7ee; --green-soft:#f3fbf6;
+    --purple:#7c43bd; --purple-dk:#4f2a7a;--purple-bg:#f2eafc;--purple-soft:#f9f4ff;
+    --clinical:#fff4c2; --clinical-bd:#e6c200; --clinical-ink:#5a4a00;
+    --ink:#1b2330; --muted:#5a6676; --line:#d8dee8; --paper:#ffffff; --wash:#f6f8fb;
+    --ok:#1f9d57; --no:#d7443e;
+    --unit:var(--blue); --unit-dk:var(--blue-dk); --unit-bg:var(--blue-bg); --unit-soft:var(--blue-soft);
+    --sans:'Source Sans 3',system-ui,sans-serif; --serif:'Merriweather',Georgia,serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:var(--sans);color:var(--ink);background:var(--wash);line-height:1.6;font-size:17px}
+  h1,h2,h3,h4{font-family:var(--serif);line-height:1.25;color:var(--ink)}
+  a{color:var(--unit-dk)}
+  .wrap{max-width:960px;margin:0 auto;padding:0 20px}
+
+  /* Header */
+  header.masthead{background:linear-gradient(135deg,var(--blue-dk),#0d2d60);color:#fff;padding:30px 0 26px}
+  header.masthead h1{color:#fff;margin:0 0 6px;font-size:30px;font-weight:900;letter-spacing:-.3px}
+  header.masthead .sub{color:#cfe0ff;font-size:17px;max-width:680px}
+  header.masthead .byline{margin-top:14px;font-size:14px;color:#aecbff;letter-spacing:.3px;text-transform:uppercase}
+  .progress-wrap{margin-top:16px;background:rgba(255,255,255,.18);border-radius:10px;height:10px;overflow:hidden;max-width:360px}
+  .progress-bar{height:100%;width:0;background:#6ee7a0;transition:width .4s}
+  .progress-label{font-size:13px;color:#cfe0ff;margin-top:6px}
+
+  /* Tabs */
+  nav.tabs{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line);box-shadow:0 2px 8px rgba(20,40,80,.05)}
+  nav.tabs .wrap{display:flex;gap:6px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
+  .tab-btn{appearance:none;border:1px solid transparent;background:transparent;font-family:var(--sans);font-weight:700;
+    font-size:15px;color:var(--muted);padding:9px 16px;border-radius:10px 10px 0 0;cursor:pointer;display:flex;align-items:center;gap:8px;transition:.15s}
+  .tab-btn .dot{width:11px;height:11px;border-radius:50%}
+  .tab-btn[data-unit="1"] .dot{background:var(--blue)} .tab-btn[data-unit="2"] .dot{background:var(--green)}
+  .tab-btn[data-unit="3"] .dot{background:var(--purple)} .tab-btn[data-unit="4"] .dot{background:#64748b}
+  .tab-btn:hover{color:var(--ink);background:var(--wash)}
+  .tab-btn.active{color:var(--ink);background:var(--wash);border-color:var(--line);border-bottom-color:var(--wash)}
+  .tab-btn.active[data-unit="1"]{box-shadow:inset 0 3px 0 var(--blue)}
+  .tab-btn.active[data-unit="2"]{box-shadow:inset 0 3px 0 var(--green)}
+  .tab-btn.active[data-unit="3"]{box-shadow:inset 0 3px 0 var(--purple)}
+  .tab-btn.active[data-unit="4"]{box-shadow:inset 0 3px 0 #64748b}
+
+  /* Panels */
+  main{padding:28px 0 60px}
+  .panel{display:none;animation:fade .3s}
+  .panel.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .unit-1{--unit:var(--blue);--unit-dk:var(--blue-dk);--unit-bg:var(--blue-bg);--unit-soft:var(--blue-soft)}
+  .unit-2{--unit:var(--green);--unit-dk:var(--green-dk);--unit-bg:var(--green-bg);--unit-soft:var(--green-soft)}
+  .unit-3{--unit:var(--purple);--unit-dk:var(--purple-dk);--unit-bg:var(--purple-bg);--unit-soft:var(--purple-soft)}
+
+  .unit-head{border-left:6px solid var(--unit);padding:4px 0 4px 16px;margin-bottom:8px}
+  .unit-head .kicker{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--unit)}
+  .unit-head h2{margin:2px 0 6px;font-size:26px}
+  .unit-head p{margin:0;color:var(--muted)}
+
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin:18px 0;box-shadow:0 1px 3px rgba(20,40,80,.04)}
+  .card h3{margin:0 0 8px;font-size:21px;color:var(--unit-dk)}
+  .card h4{margin:18px 0 6px;font-size:17px}
+  .lead{font-size:18px}
+  .big-why{font-family:var(--serif);font-style:italic;color:var(--unit-dk);font-size:19px;border-left:3px solid var(--unit);padding-left:14px;margin:4px 0 14px}
+
+  /* Clinical connection box */
+  .clinical{background:var(--clinical);border:1px solid var(--clinical-bd);border-radius:12px;padding:14px 18px;margin:16px 0}
+  .clinical .tag{display:inline-flex;align-items:center;gap:7px;font-weight:700;color:var(--clinical-ink);text-transform:uppercase;font-size:12px;letter-spacing:.8px;margin-bottom:4px}
+  .clinical p{margin:4px 0;color:#4a3f00}
+
+  /* Quick reference card */
+  .qref{background:var(--unit-soft);border:1px dashed var(--unit);border-radius:12px;padding:16px 20px;margin:16px 0}
+  .qref h4{margin:0 0 10px;color:var(--unit-dk);display:flex;align-items:center;gap:8px}
+  .qref table{width:100%;border-collapse:collapse;font-size:15px}
+  .qref td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+  .qref td:first-child{font-weight:700;color:var(--unit-dk);white-space:nowrap;width:1%}
+  .qref tr:last-child td{border-bottom:none}
+
+  /* Flowchart */
+  .flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:0;margin:16px 0}
+  .flow .step{flex:1 1 150px;min-width:140px;background:var(--paper);border:2px solid var(--unit);border-radius:12px;padding:12px;text-align:center;position:relative;cursor:pointer;transition:.15s}
+  .flow .step:hover{background:var(--unit-bg);transform:translateY(-2px)}
+  .flow .step .n{display:inline-block;width:24px;height:24px;line-height:24px;border-radius:50%;background:var(--unit);color:#fff;font-weight:700;font-size:13px;margin-bottom:6px}
+  .flow .step b{display:block;font-size:15px;color:var(--unit-dk)}
+  .flow .step small{color:var(--muted);font-size:13px}
+  .flow .arrow{align-self:center;color:var(--unit);font-size:22px;padding:0 6px;font-weight:700}
+  .reveal-note{display:none;margin-top:8px;font-size:13px;color:var(--ink);background:var(--unit-soft);border-radius:8px;padding:8px;text-align:left}
+  .flow .step.open .reveal-note{display:block}
+
+  /* Self-check quiz */
+  .quiz{margin:16px 0}
+  .q{background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--unit);border-radius:12px;padding:16px 20px;margin:14px 0}
+  .q .stem{font-weight:600;margin-bottom:10px}
+  .q .stem .num{color:var(--unit);font-weight:800;margin-right:6px}
+  .opt{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--paper);border-radius:9px;
+    padding:10px 14px;margin:7px 0;cursor:pointer;font-family:var(--sans);font-size:16px;transition:.12s;color:var(--ink)}
+  .opt:hover{border-color:var(--unit);background:var(--unit-soft)}
+  .opt.correct{border-color:var(--ok);background:#e7f7ee;font-weight:600}
+  .opt.wrong{border-color:var(--no);background:#fdeceb}
+  .opt .mk{float:right;font-weight:800}
+  .opt.correct .mk{color:var(--ok)} .opt.wrong .mk{color:var(--no)}
+  .rationale{display:none;margin-top:10px;border-radius:9px;padding:12px 14px;background:var(--unit-soft);border:1px solid var(--unit);font-size:15px}
+  .rationale.show{display:block}
+  .rationale b{color:var(--unit-dk)}
+  .rationale ul{margin:6px 0 0;padding-left:18px} .rationale li{margin:3px 0}
+
+  /* Interactive tools */
+  .tool{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin:18px 0}
+  .tool h3{margin-top:0;color:var(--unit-dk)}
+  .punnett-controls{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;margin-bottom:14px}
+  .fld{display:flex;flex-direction:column;gap:4px}
+  .fld label{font-size:13px;font-weight:700;color:var(--muted)}
+  .fld input{font-family:var(--sans);font-size:17px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;width:120px;text-transform:none}
+  .btn{appearance:none;border:none;background:var(--unit);color:#fff;font-family:var(--sans);font-weight:700;font-size:15px;padding:10px 18px;border-radius:9px;cursor:pointer}
+  .btn:hover{background:var(--unit-dk)}
+  .btn.ghost{background:transparent;color:var(--unit-dk);border:1px solid var(--unit)}
+  table.punnett{border-collapse:collapse;margin:10px 0}
+  table.punnett td,table.punnett th{border:1px solid var(--unit);width:64px;height:54px;text-align:center;font-weight:700;font-size:18px;font-family:var(--serif)}
+  table.punnett th{background:var(--unit);color:#fff}
+  table.punnett td{background:var(--unit-soft)}
+  .ratio{margin-top:10px;font-size:16px}
+  .ratio .pill{display:inline-block;background:var(--unit-bg);color:var(--unit-dk);border-radius:20px;padding:3px 12px;margin:3px 4px 0 0;font-weight:700;font-size:14px}
+  .err{color:var(--no);font-weight:600;font-size:14px}
+
+  /* Stage stepper */
+  .stepper .stage-view{background:var(--unit-soft);border:1px solid var(--unit);border-radius:12px;padding:16px 18px;min-height:120px}
+  .stepper .stage-view h4{margin:0 0 4px;color:var(--unit-dk)}
+  .stepper .controls{display:flex;gap:8px;align-items:center;margin-top:12px}
+  .stepper .dots{display:flex;gap:6px;margin-left:auto}
+  .stepper .dots span{width:9px;height:9px;border-radius:50%;background:var(--line)}
+  .stepper .dots span.on{background:var(--unit)}
+
+  /* Notes autosave */
+  .notes{margin:18px 0}
+  .notes label{font-weight:700;color:var(--unit-dk);display:flex;align-items:center;gap:8px;margin-bottom:6px}
+  .notes textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:10px;padding:12px;font-family:var(--sans);font-size:16px;resize:vertical}
+  .saved{font-size:12px;color:var(--ok);opacity:0;transition:.2s} .saved.show{opacity:1}
+
+  .checklist{list-style:none;padding:0;margin:10px 0}
+  .checklist li{padding:4px 0}
+  .checklist label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+  .checklist input{margin-top:5px}
+
+  .callout{background:var(--unit-bg);border-radius:10px;padding:12px 16px;margin:12px 0;font-size:15px}
+
+  footer.foot{border-top:1px solid var(--line);background:var(--paper);padding:22px 0;text-align:center;color:var(--muted);font-size:14px}
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 0}
+  .toolbar .btn{background:#fff;color:var(--blue-dk);border:1px solid var(--line)}
+  .toolbar .btn:hover{background:var(--wash)}
+
+  /* Print */
+  @media print{.panel{animation:none!important;opacity:1!important}
+    nav.tabs,.toolbar,.progress-wrap,.progress-label,.btn{display:none!important}
+    .panel{display:block!important;page-break-before:always}
+    .panel:first-of-type{page-break-before:avoid}
+    body{background:#fff;font-size:12px}
+    .card,.tool,.q{box-shadow:none;border:1px solid #bbb}
+    .rationale{display:block!important}
+    header.masthead{background:#13448f!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .clinical,.qref,.opt.correct{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    a[href]:after{content:""}
+  }
+  @media(max-width:600px){
+    body{font-size:16px}
+    header.masthead h1{font-size:24px}
+    .flow{flex-direction:column}.flow .arrow{transform:rotate(90deg)}
+  }
+</style>
+</head>
+<body>
+<header class="masthead">
+  <div class="wrap">
+    <h1>BIO-189 Final Exam Review</h1>
+    <div class="sub">Molecular genetics &amp; inheritance - Modules 4-7. Build the intuition first, then the vocabulary sticks. Work through each unit, test yourself, and use the quick-reference cards the night before.</div>
+    <div class="byline">Interactive study guide · Intro Biology for Prenursing</div>
+    <div class="progress-wrap"><div class="progress-bar" id="pbar"></div></div>
+    <div class="progress-label" id="plabel">0 of 0 self-check questions attempted</div>
+    <div class="toolbar">
+      <button class="btn" onclick="window.print()">🖨 Print / Save PDF</button>
+      <button class="btn" onclick="resetProgress()">↺ Reset my progress</button>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs">
+  <div class="wrap">
+    <button class="tab-btn active" data-unit="1" data-target="p1"><span class="dot"></span>Unit 1 · The Molecule</button>
+    <button class="tab-btn" data-unit="2" data-target="p2"><span class="dot"></span>Unit 2 · Chromosomes &amp; Cell Division</button>
+    <button class="tab-btn" data-unit="3" data-target="p3"><span class="dot"></span>Unit 3 · Inheritance</button>
+    <button class="tab-btn" data-unit="4" data-target="p4"><span class="dot"></span>Exam-Day Quick Ref</button>
+  </div>
+</nav>
+
+<main>
+<div class="wrap">
+
+<!-- ============ UNIT 1 ============ -->
+<section class="panel active unit-1" id="p1">
+  <div class="unit-head">
+    <div class="kicker">Unit 1</div>
+    <h2>The Molecule: DNA, Replication &amp; Mutation</h2>
+    <p>Everything alive runs on the same four-letter code. Here's how it's built, how it copies itself, and what happens when a letter slips.</p>
+  </div>
+
+  <div class="card">
+    <h3>1 · What DNA is made of</h3>
+    <p class="big-why">Four letters. Every oak tree, every virus, every one of your patients - all written in the same alphabet. The <em>only</em> thing that differs is the order.</p>
+    <p>A DNA molecule is a chain of <b>nucleotides</b>. Each nucleotide has three parts: a <b>phosphate group</b>, a <b>five-carbon (deoxyribose) sugar</b>, and a <b>nitrogenous base</b>. The sugar and phosphate are identical in every nucleotide - they're the railing of the ladder. The <b>only part that changes from one nucleotide to the next is the nitrogenous base</b>, so the base is what actually carries information.</p>
+    <h4>The four bases and how they pair</h4>
+    <p>Adenine (A), Thymine (T), Guanine (G), Cytosine (C). They pair in a fixed way - this is <b>Chargaff's rule</b>: <b>A pairs with T</b>, <b>G pairs with C</b>. Because of that fixed pairing, if you know one strand you can predict the other, and the amount of A always equals T, G always equals C.</p>
+    <div class="callout"><b>Bond check:</b> the two strands are held together by <b>hydrogen bonds</b> between the paired bases - weak individually, which is the whole point: they're easy to "unzip" for copying. A-T shares 2 hydrogen bonds; G-C shares 3 (so G-C regions are a little harder to separate).</div>
+    <h4>DNA vs. RNA - the three differences</h4>
+    <div class="qref">
+      <h4>⚡ Quick reference: DNA vs RNA</h4>
+      <table>
+        <tr><td>Strands</td><td>DNA = double helix (two strands) · RNA = usually single-stranded</td></tr>
+        <tr><td>Sugar</td><td>DNA = deoxyribose · RNA = ribose</td></tr>
+        <tr><td>Bases</td><td>DNA uses A, T, G, C · RNA swaps <b>Thymine for Uracil</b> (A-U and G-C)</td></tr>
+      </table>
+    </div>
+    <p>So the base you'll <b>never</b> find in RNA is <b>thymine</b>; the one unique to RNA is <b>uracil</b>.</p>
+    <div class="clinical">
+      <span class="tag">🩺 Clinical connection</span>
+      <p>Many antiviral and chemotherapy drugs are <b>base analogs</b> - fake nucleotides that get built into DNA or RNA and jam replication. Knowing that the base is the "information" part is exactly why these drugs work (and why they hit fast-dividing cells hardest).</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>2 · The people who figured it out</h3>
+    <p>A favorite exam target - match the scientist to the discovery:</p>
+    <div class="qref">
+      <h4>⚡ Quick reference: who discovered what</h4>
+      <table>
+        <tr><td>Rosalind Franklin</td><td>Used <b>X-ray crystallography</b> to capture the first clear image of the DNA molecule (the data that revealed the helix)</td></tr>
+        <tr><td>Watson &amp; Crick</td><td>Proposed the <b>double-helix structure</b> of DNA</td></tr>
+        <tr><td>Erwin Chargaff</td><td><b>Chargaff's rule</b> - A=T and G=C</td></tr>
+        <tr><td>Hershey &amp; Chase</td><td>Showed a <b>bacteriophage injects DNA</b> (not protein) into bacteria - proving DNA is the genetic material</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>3 · DNA replication - copying the code</h3>
+    <p class="big-why">Before a cell divides, it has to hand each daughter a full copy of the instructions. The elegance is in the pairing rules: unzip the ladder, and each half already "knows" how to rebuild its partner.</p>
+    <p>Replication is <b>semiconservative</b>: each new double helix ends up with <b>one old strand and one new strand</b>. Click each enzyme to see its job:</p>
+    <div class="flow" id="replicationFlow">
+      <div class="step"><span class="n">1</span><b>Helicase</b><small>unzips</small><div class="reveal-note">Breaks the hydrogen bonds and unwinds the double helix into two single template strands.</div></div>
+      <div class="arrow">→</div>
+      <div class="step"><span class="n">2</span><b>Primase</b><small>lays primer</small><div class="reveal-note">Adds a short RNA <b>primer</b> - a starting foothold. A primer is a short single strand of DNA/RNA that gives DNA polymerase a place to attach.</div></div>
+      <div class="arrow">→</div>
+      <div class="step"><span class="n">3</span><b>DNA polymerase</b><small>builds</small><div class="reveal-note">Adds complementary nucleotides to each template strand (A↔T, G↔C), building the new strand.</div></div>
+      <div class="arrow">→</div>
+      <div class="step"><span class="n">4</span><b>DNA ligase</b><small>seals</small><div class="reveal-note">Seals the gaps in the sugar-phosphate backbone, gluing fragments into one continuous strand.</div></div>
+    </div>
+    <p style="font-size:14px;color:var(--muted)">Tap a box to reveal what each enzyme does.</p>
+    <div class="clinical">
+      <span class="tag">🩺 Clinical connection</span>
+      <p>Replication only happens in <b>S phase</b> of the cell cycle. Cancer cells replicate relentlessly - which is why many chemo agents target DNA synthesis specifically, and why they also hit normal fast-copying tissues (hair, gut lining, bone marrow), explaining the classic side effects.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>4 · Mutations - when a letter slips</h3>
+    <p>A <b>mutation</b> is a <b>permanent change in the DNA sequence</b>. The common types:</p>
+    <div class="qref">
+      <h4>⚡ Quick reference: mutation types</h4>
+      <table>
+        <tr><td>Substitution</td><td>One base pair swapped for another (also called base-pair substitution / point mutation)</td></tr>
+        <tr><td>Insertion</td><td>One or more extra nucleotides <b>added</b> into the DNA</td></tr>
+        <tr><td>Deletion</td><td>One or more nucleotides <b>removed</b> from the DNA</td></tr>
+      </table>
+    </div>
+    <p>Where a mutation lands matters. Mutations in an <b>exon</b> (the coding part kept in the final mRNA) are most likely to <b>change the amino acid sequence</b> of the protein. Mutations in an intron often have no effect, because introns are spliced out.</p>
+    <p><b>UV light</b> is a classic mutagen: it causes adjacent nucleotides to bond into <b>thymine (pyrimidine) dimers</b>, kinking the helix.</p>
+    <div class="clinical">
+      <span class="tag">🩺 Clinical connection</span>
+      <p>Disease examples worth memorizing: <b>cystic fibrosis</b> - most common fatal genetic disorder in the U.S. from a <b>deletion</b> mutation; <b>sickle cell anemia</b> - a single base-pair <b>substitution</b>; one form of <b>thalassemia</b> - a <b>deletion</b> in the beta-globin gene. UV-induced dimers → skin cancer, the reason sun protection is patient teaching, not vanity.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>5 · Gene expression: transcription &amp; translation</h3>
+    <p class="big-why">DNA stays safe in the nucleus like a master cookbook that never leaves the kitchen. A disposable copy (mRNA) carries one recipe out to be cooked.</p>
+    <p><b>Gene expression</b> is the whole multi-step process of turning the information in a gene into an RNA or protein product. A <b>gene</b> is a unit of information encoded in the sequence of nucleotide bases.</p>
+    <div class="flow">
+      <div class="step"><span class="n">1</span><b>Transcription</b><small>DNA → mRNA</small><div class="reveal-note" style="display:block"><b>RNA polymerase</b> reads the DNA template and builds a complementary mRNA strand (using U instead of T).</div></div>
+      <div class="arrow">→</div>
+      <div class="step"><span class="n">2</span><b>mRNA processing</b><small>edit the copy</small><div class="reveal-note" style="display:block"><b>Introns</b> are spliced out; <b>exons</b> are kept and joined - only exons code for the final amino acid sequence.</div></div>
+      <div class="arrow">→</div>
+      <div class="step"><span class="n">3</span><b>Translation</b><small>mRNA → protein</small><div class="reveal-note" style="display:block"><b>tRNA</b> delivers amino acids to the ribosome; each <b>codon</b> (3 mRNA bases) is matched by a tRNA <b>anticodon</b>.</div></div>
+    </div>
+    <div class="qref">
+      <h4>⚡ Quick reference: transcription/translation vocab</h4>
+      <table>
+        <tr><td>Codon</td><td>A sequence of three nucleotides in mRNA that specifies an amino acid</td></tr>
+        <tr><td>Anticodon</td><td>The complementary three-nucleotide sequence on a tRNA</td></tr>
+        <tr><td>Exon</td><td>Coding region - <b>ex</b>pressed, kept in the mature mRNA</td></tr>
+        <tr><td>Intron</td><td>Non-coding region - spliced <b>out</b> before translation</td></tr>
+        <tr><td>RNA polymerase</td><td>Enzyme that builds mRNA during transcription</td></tr>
+        <tr><td>tRNA</td><td>Transfer RNA - delivers amino acids to the ribosome</td></tr>
+      </table>
+    </div>
+    <p><b>Template practice:</b> a DNA template read 3′-T G A C-5′ transcribes to mRNA 5′-A C U G-3′ (remember A→U, and the new strand is antiparallel/complementary).</p>
+  </div>
+
+  <div class="quiz" data-unit="1">
+    <h3 style="color:var(--blue-dk)">✓ Check yourself - Unit 1</h3>
+    <p style="color:var(--muted);font-size:15px">Original practice items. Pick an answer to see whether it's right and <em>why</em> each option works or fails.</p>
+    <!-- questions injected by JS -->
+  </div>
+
+  <div class="notes" data-note="unit1">
+    <label>📝 My notes - Unit 1 <span class="saved">saved ✓</span></label>
+    <textarea placeholder="Jot the things that aren't sticking yet…"></textarea>
+  </div>
+</section>
+
+<!-- ============ UNIT 2 ============ -->
+<section class="panel unit-2" id="p2">
+  <div class="unit-head">
+    <div class="kicker">Unit 2</div>
+    <h2>Chromosomes &amp; Cell Division</h2>
+    <p>How the code is packed, and the two ways cells divide - one that makes copies, one that makes gametes.</p>
+  </div>
+
+  <div class="card">
+    <h3>1 · Packing the code: chromosomes &amp; chromatin</h3>
+    <p class="big-why">Two meters of DNA has to fit in a nucleus you can't see. The trick is spooling - and the spools matter as much as the thread.</p>
+    <p>A <b>chromosome</b> is a complex of <b>DNA plus associated proteins</b> that carries part or all of a cell's genetic information. The DNA wraps around proteins called <b>histones</b> to condense and organize it.</p>
+    <div class="qref">
+      <h4>⚡ Quick reference: chromosome vocab</h4>
+      <table>
+        <tr><td>Histones</td><td>Spool proteins that DNA wraps around inside the chromosome</td></tr>
+        <tr><td>Karyotype</td><td>An image of an individual's complete set of chromosomes (used to spot missing/extra ones)</td></tr>
+        <tr><td>Autosome</td><td>Any chromosome that is <b>not</b> a sex chromosome - same in males and females</td></tr>
+        <tr><td>Sex chromosome</td><td>The pair (X/Y) that differs between males and females</td></tr>
+        <tr><td>Sister chromatids</td><td>Two identical copies of one chromosome, joined at the <b>centromere</b></td></tr>
+        <tr><td>Homologous pair</td><td>Two chromosomes of the same length, shape, and genes (one from each parent)</td></tr>
+        <tr><td>Diploid / Haploid</td><td>Diploid = two sets of chromosomes · Haploid = one set</td></tr>
+      </table>
+    </div>
+    <p>Humans have <b>46 chromosomes</b> total (23 pairs). A diploid cell has <b>twice</b> the chromosome number of a haploid cell.</p>
+    <div class="clinical">
+      <span class="tag">🩺 Clinical connection</span>
+      <p>A <b>karyotype</b> is a real diagnostic tool: it reveals extra or missing chromosomes - e.g., three copies of chromosome 21 (Down syndrome / trisomy 21) or a missing sex chromosome (Turner syndrome, 45,X).</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>2 · The cell cycle &amp; mitosis</h3>
+    <p>A cell spends most of its life in <b>interphase</b> (including G1, S, G2) - growing, duplicating organelles, and copying its DNA in <b>S phase</b>. Then it divides.</p>
+    <h4>Mitosis in order - I-P-M-A-T</h4>
+    <div class="stepper" data-steps="mitosis">
+      <div class="stage-view"><h4></h4><p></p></div>
+      <div class="controls">
+        <button class="btn ghost" data-dir="-1">◀ Prev</button>
+        <button class="btn" data-dir="1">Next ▶</button>
+        <span class="dots"></span>
+      </div>
+    </div>
+    <p>Mitosis is a <b>single-round, asexual division that produces two genetically identical diploid cells</b>. One diploid cell → two diploid cells.</p>
+    <div class="clinical">
+      <span class="tag">🩺 Clinical connection - cancer</span>
+      <p>Cancer is mitosis gone unchecked. An <b>oncogene</b> drives a normal cell toward tumor formation by over-stimulating mitosis. A <b>tumor</b> is a mass of abnormally dividing cells: <b>benign</b> (e.g., warts - localized) vs <b>malignant</b> (uncontrolled growth, abnormal chromosome number, can metastasize). <b>HeLa cells</b> - taken from Henrietta Lacks - divide endlessly in culture, which is exactly why they're used in research and vaccine development.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>3 · Meiosis - making gametes</h3>
+    <p class="big-why">Mitosis makes clones. Meiosis makes <em>variety</em> - and variety is the raw material of every family tree and every genetics question you'll get.</p>
+    <p><b>Meiosis</b> is the sexual-reproduction division that produces <b>gametes</b> - and they're genetically <b>different</b> from each other. After meiosis, daughter cells have <b>half</b> the chromosome number of the parent cell (diploid → <b>haploid</b>).</p>
+    <h4>Three sources of variation</h4>
+    <div class="qref">
+      <h4>⚡ Quick reference: meiosis key events</h4>
+      <table>
+        <tr><td>Crossing over</td><td>Homologous chromosomes swap DNA segments - happens in <b>Prophase I</b> (not Prophase II). Purpose: genetic variation / new allele combinations</td></tr>
+        <tr><td>Metaphase I</td><td>Homologous chromosomes line up in <b>pairs</b> (two rows) at the equator</td></tr>
+        <tr><td>Independent assortment</td><td>Random orientation of homolog pairs → more combinations</td></tr>
+        <tr><td>Nondisjunction</td><td>Chromosomes fail to separate → cells with an unequal (wrong) chromosome number</td></tr>
+      </table>
+    </div>
+    <div class="clinical">
+      <span class="tag">🩺 Clinical connection</span>
+      <p><b>Nondisjunction</b> is the mechanism behind chromosomal disorders like <b>Down syndrome</b> (trisomy 21) and <b>Turner syndrome</b> (45,X). It's why maternal age and prenatal karyotyping come up in OB nursing.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Mitosis vs Meiosis - the comparison that wins points</h3>
+    <div class="qref">
+      <table>
+        <tr><td> </td><td><b>Mitosis</b></td></tr>
+        <tr><td>Purpose</td><td>Growth, repair, asexual reproduction</td></tr>
+        <tr><td>Rounds of division</td><td>One</td></tr>
+        <tr><td>Daughter cells</td><td>2, diploid, genetically <b>identical</b></td></tr>
+        <tr><td>Crossing over</td><td>No</td></tr>
+      </table>
+    </div>
+    <div class="qref">
+      <table>
+        <tr><td> </td><td><b>Meiosis</b></td></tr>
+        <tr><td>Purpose</td><td>Produce gametes (sex cells)</td></tr>
+        <tr><td>Rounds of division</td><td>Two (Meiosis I &amp; II)</td></tr>
+        <tr><td>Daughter cells</td><td>4, haploid, genetically <b>different</b></td></tr>
+        <tr><td>Crossing over</td><td>Yes (Prophase I)</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="quiz" data-unit="2">
+    <h3 style="color:var(--green-dk)">✓ Check yourself - Unit 2</h3>
+    <p style="color:var(--muted);font-size:15px">Original practice items with full rationales.</p>
+  </div>
+
+  <div class="notes" data-note="unit2">
+    <label>📝 My notes - Unit 2 <span class="saved">saved ✓</span></label>
+    <textarea placeholder="What's still fuzzy about mitosis vs meiosis?"></textarea>
+  </div>
+</section>
+
+<!-- ============ UNIT 3 ============ -->
+<section class="panel unit-3" id="p3">
+  <div class="unit-head">
+    <div class="kicker">Unit 3</div>
+    <h2>Inheritance: Genes, Crosses &amp; Pedigrees</h2>
+    <p>From Mendel's pea plants to predicting a patient's child - the same rules, scaled up to people.</p>
+  </div>
+
+  <div class="card">
+    <h3>1 · The vocabulary of inheritance</h3>
+    <div class="qref">
+      <h4>⚡ Quick reference: genetics terms</h4>
+      <table>
+        <tr><td>Genotype</td><td>The alleles an organism carries (e.g., Pp)</td></tr>
+        <tr><td>Phenotype</td><td>The observable trait (e.g., purple flower)</td></tr>
+        <tr><td>Homozygous</td><td>Two identical alleles (PP or pp)</td></tr>
+        <tr><td>Heterozygous</td><td>Two different alleles (Pp)</td></tr>
+        <tr><td>Dominant</td><td>Allele whose trait shows even in a heterozygote (capital letter)</td></tr>
+        <tr><td>Recessive</td><td>Trait shows only when homozygous (two lowercase: aa)</td></tr>
+        <tr><td>Monohybrid cross</td><td>A cross tracking one trait (e.g., Aa × Aa)</td></tr>
+      </table>
+    </div>
+    <p>A <b>recessive phenotype</b> appears only with genotype <b>aa</b>. An autosomal <b>dominant</b> disorder needs <b>at least one</b> dominant allele in a parent to appear in a child.</p>
+  </div>
+
+  <div class="tool unit-3">
+    <h3>🧮 Punnett square practice tool</h3>
+    <p>Enter two parent genotypes for a single gene (two alleles, e.g. <b>Aa</b> × <b>aa</b>, or <b>Pp</b> × <b>Pp</b>). It builds the square and the ratios. Use a capital and lowercase of the <em>same</em> letter.</p>
+    <div class="punnett-controls">
+      <div class="fld"><label>Parent 1 genotype</label><input id="p1geno" value="Aa" maxlength="2"></div>
+      <div class="fld"><label>Parent 2 genotype</label><input id="p2geno" value="Aa" maxlength="2"></div>
+      <button class="btn" onclick="buildPunnett()">Build square</button>
+      <button class="btn ghost" onclick="randomCross()">🎲 Random cross</button>
+    </div>
+    <div id="punnettErr" class="err"></div>
+    <div id="punnettOut"></div>
+  </div>
+
+  <div class="card">
+    <h3>2 · Sex-linked inheritance</h3>
+    <p class="big-why">Males carry only one X. So a single recessive allele on that X has no backup - which is why X-linked recessive conditions hit males far more often.</p>
+    <p><b>X-linked recessive</b> disorders (color blindness, hemophilia, Fragile X): males (XY) are affected if their one X carries the allele. Females (XX) need both X's affected to show it, but a single copy makes them a <b>carrier</b>.</p>
+    <div class="callout"><b>Classic cross:</b> colorblind male (X<sup>c</sup>Y) × normal female (XX) → <b>100% of daughters are carriers</b> (they get dad's X<sup>c</sup>), and <b>0% of sons</b> are colorblind (sons get dad's Y, mom's normal X).</div>
+    <div class="clinical">
+      <span class="tag">🩺 Clinical connection</span>
+      <p>This is why family-history questions on the intake form matter: an unaffected mother can still be a carrier who passes an X-linked condition to half her sons. Pedigree literacy is part of patient teaching and genetic-counseling referral.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>3 · Beyond simple dominance</h3>
+    <div class="qref">
+      <h4>⚡ Quick reference: inheritance patterns</h4>
+      <table>
+        <tr><td>Codominance</td><td>Both alleles fully expressed - e.g., <b>ABO blood type</b> (A and B both show → AB)</td></tr>
+        <tr><td>Incomplete dominance</td><td>Blend of the two (e.g., red × white → pink)</td></tr>
+        <tr><td>Polygenic trait</td><td>Controlled by many genes - e.g., <b>height</b>, skin color</td></tr>
+      </table>
+    </div>
+    <p><b>Blood-type logic:</b> a type B parent and type A parent <em>can</em> have a type O child - but only if <b>both are heterozygous</b> (carrying a recessive O allele, i.e. genotype A O × B O).</p>
+  </div>
+
+  <div class="card">
+    <h3>4 · Reading a pedigree</h3>
+    <div class="qref">
+      <h4>⚡ Quick reference: pedigree symbols</h4>
+      <table>
+        <tr><td>Square</td><td>Male</td></tr>
+        <tr><td>Circle</td><td>Female</td></tr>
+        <tr><td>Shaded symbol</td><td>Individual who <b>shows</b> the trait (affected)</td></tr>
+        <tr><td>Clear symbol</td><td>Unaffected individual</td></tr>
+      </table>
+    </div>
+    <p>So a male who shows the studied trait = a <b>shaded square</b>.</p>
+  </div>
+
+  <div class="quiz" data-unit="3">
+    <h3 style="color:var(--purple-dk)">✓ Check yourself - Unit 3</h3>
+    <p style="color:var(--muted);font-size:15px">Original practice items with full rationales.</p>
+  </div>
+
+  <div class="notes" data-note="unit3">
+    <label>📝 My notes - Unit 3 <span class="saved">saved ✓</span></label>
+    <textarea placeholder="Crosses or patterns you want to drill again…"></textarea>
+  </div>
+</section>
+
+<!-- ============ UNIT 4: QUICK REF ============ -->
+<section class="panel" id="p4">
+  <div class="unit-head" style="border-color:#64748b">
+    <div class="kicker" style="color:#64748b">Exam Day</div>
+    <h2>One-page quick reference</h2>
+    <p>The highest-yield facts across all three units. Print this (🖨 button up top) for a last-night pass.</p>
+  </div>
+
+  <div class="card">
+    <h3 style="color:#334155">Must-knows</h3>
+    <ul class="checklist" id="examChecklist">
+      <li><label><input type="checkbox"> A-T (2 H-bonds), G-C (3 H-bonds); RNA swaps T for <b>U</b></label></li>
+      <li><label><input type="checkbox"> Replication is <b>semiconservative</b>: helicase → primase → DNA polymerase → ligase</label></li>
+      <li><label><input type="checkbox"> Mutation types: substitution, insertion, deletion; exon mutations change the protein</label></li>
+      <li><label><input type="checkbox"> Scientists: Franklin (X-ray), Watson &amp; Crick (helix), Chargaff (A=T,G=C), Hershey &amp; Chase (DNA is genetic material)</label></li>
+      <li><label><input type="checkbox"> Transcription (RNA pol, DNA→mRNA) → processing (introns out, exons kept) → translation (tRNA, codon/anticodon)</label></li>
+      <li><label><input type="checkbox"> Humans: 46 chromosomes; diploid = 2 sets, haploid = 1; sister chromatids joined at centromere</label></li>
+      <li><label><input type="checkbox"> Mitosis = 2 identical diploid cells; Meiosis = 4 different haploid gametes</label></li>
+      <li><label><input type="checkbox"> Crossing over = Prophase I; nondisjunction → trisomy 21 / Turner</label></li>
+      <li><label><input type="checkbox"> Genotype vs phenotype; homozygous vs heterozygous; aa = recessive phenotype</label></li>
+      <li><label><input type="checkbox"> X-linked recessive hits males more (one X); carriers are heterozygous females</label></li>
+      <li><label><input type="checkbox"> Codominance = ABO blood; polygenic = height; incomplete dominance = blend</label></li>
+      <li><label><input type="checkbox"> Pedigree: square=male, circle=female, shaded=affected</label></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3 style="color:#334155">Cross-probability cheats</h3>
+    <div class="qref" style="--unit:#64748b;--unit-dk:#334155;--unit-soft:#f1f5f9;--unit-bg:#e2e8f0">
+      <table>
+        <tr><td>Aa × Aa</td><td>3 dominant : 1 recessive (25% AA, 50% Aa, 25% aa)</td></tr>
+        <tr><td>Aa × aa</td><td>1 dominant : 1 recessive (50% / 50%)</td></tr>
+        <tr><td>Pp × pp</td><td>50% heterozygous dominant : 50% homozygous recessive</td></tr>
+        <tr><td>Two CF carriers (Aa × Aa)</td><td>25% chance child is affected (aa)</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+</div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div>BIO-189 Final Review · Interactive study guide for prenursing students</div>
+    <div style="margin-top:6px;opacity:.8">Tehrani 2028</div>
+  </div>
+</footer>
+
+<script>
+/* ---------- data: ORIGINAL self-check items (not exam items) ---------- */
+const QUESTIONS = {
+  1:[
+    {stem:"A segment of one DNA strand reads 5′-A G C T-3′. What is its complementary strand?",
+     opts:["3′-T C G A-5′","3′-A G C T-5′","3′-U C G A-5′","3′-T G C A-5′"],ans:0,
+     why:{correct:"A pairs with T and G with C, read antiparallel - so A G C T pairs with T C G A.",
+          wrong:["(key) correct.","Same sequence can't be complementary - bases must pair, not repeat.","Uracil (U) belongs to RNA, not DNA.","Bases are mispaired (A with A, etc.)."]}},
+    {stem:"Which single feature of a nucleotide actually carries genetic information?",
+     opts:["The nitrogenous base","The phosphate group","The deoxyribose sugar","The sugar-phosphate backbone"],ans:0,
+     why:{correct:"The sugar and phosphate are identical in every nucleotide; only the base changes, so the base sequence is the information.",
+          wrong:["(key) correct.","Phosphate is structural and identical in every nucleotide.","The sugar is identical in every DNA nucleotide.","The backbone is uniform - it's the rail, not the message."]}},
+    {stem:"During replication, which enzyme seals the gaps in the sugar-phosphate backbone?",
+     opts:["DNA ligase","Helicase","Primase","RNA polymerase"],ans:0,
+     why:{correct:"Ligase glues fragments into one continuous strand after polymerase builds them.",
+          wrong:["(key) correct.","Helicase unzips the helix - it opens, it doesn't seal.","Primase lays the RNA primer, an earlier step.","RNA polymerase is for transcription, not sealing DNA."]}},
+    {stem:"A mutation changes one base in an exon. What is the most likely consequence?",
+     opts:["The amino acid sequence of the protein may change","The mRNA can't be transcribed at all","Nothing, because exons are spliced out","The cell immediately dies"],ans:0,
+     why:{correct:"Exons are kept in the mature mRNA and code for protein, so an exon change can alter the amino acid sequence.",
+          wrong:["(key) correct.","Transcription still occurs; the change is in sequence, not in the ability to transcribe.","Introns are spliced out - exons are kept.","Most single mutations don't kill the cell outright."]}},
+    {stem:"Which base pairing is unique to RNA (and never found in DNA)?",
+     opts:["Adenine-Uracil","Adenine-Thymine","Guanine-Cytosine","Cytosine-Guanine"],ans:0,
+     why:{correct:"RNA replaces thymine with uracil, so A-U pairing occurs only in RNA.",
+          wrong:["(key) correct.","A-T is the DNA pairing.","G-C occurs in both DNA and RNA.","Same as G-C - found in both."]}},
+    {stem:"Hershey and Chase are known for demonstrating that…",
+     opts:["a bacteriophage injects DNA into bacteria","DNA is a double helix","A equals T and G equals C","color blindness is X-linked"],ans:0,
+     why:{correct:"Their phage experiment showed DNA (not protein) enters the cell - DNA is the genetic material.",
+          wrong:["(key) correct.","That's Watson & Crick.","That's Chargaff's rule.","Unrelated to their work."]}}
+  ],
+  2:[
+    {stem:"A diploid human skin cell undergoes mitosis. The two daughter cells are…",
+     opts:["diploid and genetically identical","haploid and genetically identical","diploid and genetically different","haploid and genetically different"],ans:0,
+     why:{correct:"Mitosis is one round of division producing two identical diploid cells.",
+          wrong:["(key) correct.","Mitosis keeps the diploid number - halving is meiosis.","Mitosis produces identical cells, not different ones.","That describes meiosis, not mitosis."]}},
+    {stem:"Crossing over occurs during which phase, and why does it matter?",
+     opts:["Prophase I - it creates new allele combinations (variation)","Prophase II - it repairs DNA errors","Metaphase - it lines up chromosomes","Interphase - it copies DNA"],ans:0,
+     why:{correct:"Homologous chromosomes swap segments in Prophase I, generating genetic variation.",
+          wrong:["(key) correct.","Crossing over is Prophase I, and its purpose is variation, not repair.","Metaphase is alignment, not segment swapping.","Interphase is DNA replication, not crossing over."]}},
+    {stem:"Nondisjunction during meiosis most directly results in…",
+     opts:["gametes with an abnormal chromosome number","identical diploid daughter cells","crossing over between homologs","faster DNA replication"],ans:0,
+     why:{correct:"Nondisjunction is a failure of chromosomes to separate, giving cells an unequal/abnormal chromosome count (e.g., trisomy 21).",
+          wrong:["(key) correct.","That's a mitosis outcome, not nondisjunction.","Crossing over is a normal, separate event.","It has nothing to do with replication speed."]}},
+    {stem:"Which structure do sister chromatids attach to each other at?",
+     opts:["The centromere","A histone","The karyotype","The nuclear envelope"],ans:0,
+     why:{correct:"Sister chromatids (two identical copies) are joined at the centromere.",
+          wrong:["(key) correct.","Histones are the spool proteins DNA wraps around.","A karyotype is an image of all chromosomes, not a joining point.","The nuclear envelope surrounds the nucleus."]}},
+    {stem:"Why are HeLa cells valuable in research?",
+     opts:["They divide continuously, allowing ongoing study and vaccine work","They cannot grow outside the body","They are haploid gametes","They never mutate"],ans:0,
+     why:{correct:"HeLa cells are 'immortal' - they keep dividing in culture, which is exactly their research value.",
+          wrong:["(key) correct.","The opposite - they grow readily in culture.","They are cancer cells, not gametes.","As cancer cells, they're genetically unstable."]}},
+    {stem:"A benign tumor such as a wart is best described as…",
+     opts:["a localized mass that does not invade other tissues","a mass that spreads aggressively through the body","a normal, healthy tissue","a haploid cell cluster"],ans:0,
+     why:{correct:"Benign tumors are localized and don't metastasize, unlike malignant ones.",
+          wrong:["(key) correct.","Aggressive spreading describes malignant tumors.","A tumor is abnormal division, not healthy tissue.","Chromosome count/ploidy isn't what defines benign."]}}
+  ],
+  3:[
+    {stem:"Two parents are both heterozygous for cystic fibrosis (Aa × Aa; a = affected). What is the chance a child is affected?",
+     opts:["25%","50%","75%","100%"],ans:0,
+     why:{correct:"Aa × Aa gives 1 AA : 2 Aa : 1 aa - only aa is affected, so 25%.",
+          wrong:["(key) correct.","50% would be Aa × aa.","75% is the chance of the dominant phenotype, not affected.","100% affected would require aa × aa."]}},
+    {stem:"A colorblind father (X^cY) and a non-carrier mother (XX) have children. Which is true?",
+     opts:["All daughters are carriers; no sons are colorblind","All sons are colorblind","Half the daughters are colorblind","All children are colorblind"],ans:0,
+     why:{correct:"Daughters get dad's X^c (carriers); sons get dad's Y and mom's normal X, so none are colorblind.",
+          wrong:["(key) correct.","Sons inherit dad's Y, not his X^c.","Daughters need two affected X's to be colorblind; here they're carriers.","Neither sons nor daughters are affected in this cross."]}},
+    {stem:"A man with type B blood and a woman with type A blood have a type O child. How?",
+     opts:["Both parents were heterozygous (AO and BO)","Only one parent needs to be heterozygous","It's impossible from A and B parents","The child must be type AB"],ans:0,
+     why:{correct:"O is recessive, so the child must inherit an O allele from each parent - both parents had to carry O (AO × BO).",
+          wrong:["(key) correct.","Both must carry O, not just one.","It's possible - this is the classic codominance surprise.","AB is one possibility, but O is also possible if both carry O."]}},
+    {stem:"In a pedigree, a male who shows the trait being studied is drawn as a…",
+     opts:["shaded square","shaded circle","clear square","clear diamond"],ans:0,
+     why:{correct:"Square = male; shaded = affected. So a shaded square.",
+          wrong:["(key) correct.","A circle is female.","A clear symbol means unaffected.","Diamonds indicate unknown sex."]}},
+    {stem:"Which is an example of a polygenic human trait?",
+     opts:["Height","ABO blood type","A single-gene widow's peak","Being a carrier of one recessive allele"],ans:0,
+     why:{correct:"Height is controlled by many genes - the definition of polygenic.",
+          wrong:["(key) correct.","ABO blood type is one gene with multiple alleles (codominance), not polygenic.","Widow's peak is a single-gene trait.","Carrier status describes one allele, not a polygenic trait."]}},
+    {stem:"An organism's genotype is Pp. What does this tell you?",
+     opts:["It is heterozygous and will show the dominant phenotype","It is homozygous recessive","Its phenotype is recessive","It has two identical alleles"],ans:0,
+     why:{correct:"Pp means two different alleles (heterozygous); the dominant P is expressed.",
+          wrong:["(key) correct.","Homozygous recessive is pp.","A heterozygote shows the dominant phenotype, not recessive.","Pp has two different alleles, not identical."]}}
+  ]
+};
+
+/* ---------- render quizzes ---------- */
+function renderQuiz(unit){
+  const box=document.querySelector('.quiz[data-unit="'+unit+'"]');
+  if(!box) return;
+  QUESTIONS[unit].forEach((q,qi)=>{
+    const el=document.createElement('div');el.className='q';
+    let html='<div class="stem"><span class="num">Q'+(qi+1)+'.</span>'+q.stem+'</div>';
+    q.opts.forEach((o,oi)=>{html+='<button class="opt" data-q="'+qi+'" data-o="'+oi+'">'+o+'<span class="mk"></span></button>';});
+    html+='<div class="rationale"></div>';
+    el.innerHTML=html;box.appendChild(el);
+  });
+}
+[1,2,3].forEach(renderQuiz);
+
+/* ---------- quiz interaction ---------- */
+let attempted={};
+try{attempted=JSON.parse(localStorage.getItem('bio189_attempted')||'{}');}catch(e){attempted={};}
+
+document.addEventListener('click',function(e){
+  const opt=e.target.closest('.opt');
+  if(!opt) return;
+  const qEl=opt.closest('.q');
+  if(qEl.dataset.answered) return; // lock after first answer
+  const unit=opt.closest('.quiz').dataset.unit;
+  const qi=+opt.dataset.q, oi=+opt.dataset.o;
+  const q=QUESTIONS[unit][qi];
+  qEl.dataset.answered="1";
+  qEl.querySelectorAll('.opt').forEach((b,bi)=>{
+    if(bi===q.ans){b.classList.add('correct');b.querySelector('.mk').textContent='✓';}
+    if(bi===oi&&oi!==q.ans){b.classList.add('wrong');b.querySelector('.mk').textContent='✗';}
+  });
+  const r=qEl.querySelector('.rationale');
+  let rh='<b>'+(oi===q.ans?'Correct - ':'Not quite. ')+'</b>'+q.why.correct+'<ul>';
+  q.opts.forEach((o,bi)=>{ if(bi!==q.ans) rh+='<li><b>'+o+':</b> '+q.why.wrong[bi]+'</li>';});
+  rh+='</ul>';
+  r.innerHTML=rh;r.classList.add('show');
+  attempted[unit+'-'+qi]=1;
+  try{localStorage.setItem('bio189_attempted',JSON.stringify(attempted));}catch(e){}
+  updateProgress();
+});
+
+/* ---------- progress ---------- */
+function totalQ(){return [1,2,3].reduce((s,u)=>s+QUESTIONS[u].length,0);}
+function updateProgress(){
+  const done=Object.keys(attempted).length, tot=totalQ();
+  const pct=tot?Math.round(done/tot*100):0;
+  document.getElementById('pbar').style.width=pct+'%';
+  document.getElementById('plabel').textContent=done+' of '+tot+' self-check questions attempted';
+}
+function resetProgress(){
+  attempted={};
+  try{localStorage.removeItem('bio189_attempted');localStorage.removeItem('bio189_notes');localStorage.removeItem('bio189_check');}catch(e){}
+  location.reload();
+}
+updateProgress();
+
+/* ---------- tabs ---------- */
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.target).classList.add('active');
+    window.scrollTo({top:0,behavior:'smooth'});
+  });
+});
+
+/* ---------- flowchart reveal ---------- */
+document.querySelectorAll('#replicationFlow .step').forEach(s=>{
+  s.addEventListener('click',()=>s.classList.toggle('open'));
+});
+
+/* ---------- mitosis stepper ---------- */
+const MITOSIS=[
+  {t:"Interphase",d:"The cell spends most of its life here - growing, duplicating organelles, and copying its DNA during S phase. DNA is loose chromatin, not yet condensed."},
+  {t:"Prophase",d:"Chromosomes condense and become visible; the nuclear envelope begins to break down and spindle fibers form."},
+  {t:"Metaphase",d:"Chromosomes line up single-file along the equator (metaphase plate)."},
+  {t:"Anaphase",d:"Sister chromatids separate and are pulled to opposite poles."},
+  {t:"Telophase",d:"Nuclear envelopes reform around each set; chromosomes de-condense. Final stage of mitosis, followed by cytokinesis (cytoplasmic division) into two identical diploid cells."}
+];
+document.querySelectorAll('.stepper[data-steps="mitosis"]').forEach(st=>{
+  let i=0;
+  const view=st.querySelector('.stage-view'), dots=st.querySelector('.dots');
+  MITOSIS.forEach(()=>{const d=document.createElement('span');dots.appendChild(d);});
+  function draw(){
+    view.querySelector('h4').textContent=(i+1)+'. '+MITOSIS[i].t;
+    view.querySelector('p').textContent=MITOSIS[i].d;
+    dots.querySelectorAll('span').forEach((d,di)=>d.classList.toggle('on',di===i));
+  }
+  st.querySelectorAll('[data-dir]').forEach(b=>b.addEventListener('click',()=>{
+    i=(i+ +b.dataset.dir+MITOSIS.length)%MITOSIS.length;draw();
+  }));
+  draw();
+});
+
+/* ---------- Punnett tool ---------- */
+function parseGeno(g){
+  g=(g||'').trim();
+  if(g.length!==2) return null;
+  const letters=g.replace(/[^a-zA-Z]/g,'');
+  if(letters.length!==2) return null;
+  if(letters[0].toLowerCase()!==letters[1].toLowerCase()) return null; // same gene
+  return [g[0],g[1]];
+}
+function buildPunnett(){
+  const err=document.getElementById('punnettErr'), out=document.getElementById('punnettOut');
+  err.textContent='';out.innerHTML='';
+  const a=parseGeno(document.getElementById('p1geno').value);
+  const b=parseGeno(document.getElementById('p2geno').value);
+  if(!a||!b){err.textContent='Enter two alleles of the same gene for each parent, e.g. Aa, AA, or aa.';return;}
+  if(a[0].toLowerCase()!==b[0].toLowerCase()){err.textContent='Both parents must use the same letter (same gene).';return;}
+  const letter=a[0].toLowerCase();
+  const norm=x=> x===x.toUpperCase()? x.toUpperCase() : x.toLowerCase();
+  const cells=[],counts={};
+  let html='<table class="punnett"><tr><th></th><th>'+b[0]+'</th><th>'+b[1]+'</th></tr>';
+  for(const pa of a){
+    html+='<tr><th>'+pa+'</th>';
+    for(const pb of b){
+      // order so dominant (uppercase) comes first
+      let pair=[pa,pb].sort((x,y)=> (x.toLowerCase()===y.toLowerCase())? (x<y?-1:1):0 );
+      // ensure uppercase first
+      pair=[pa,pb].sort((x,y)=>{if(x.toUpperCase()===x&&y.toLowerCase()===y)return -1;if(x.toLowerCase()===x&&y.toUpperCase()===y)return 1;return 0;});
+      const g=pair.join('');
+      cells.push(g);counts[g]=(counts[g]||0)+1;
+      html+='<td>'+g+'</td>';
+    }
+    html+='</tr>';
+  }
+  html+='</table>';
+  // genotype ratios
+  let gline='<div class="ratio"><b>Genotypes:</b> ';
+  Object.keys(counts).sort().forEach(g=>{gline+='<span class="pill">'+g+' - '+(counts[g]*25)+'%</span>';});
+  gline+='</div>';
+  // phenotype ratios (dominant = any uppercase present)
+  let dom=0,rec=0;
+  cells.forEach(g=>{ if(/[A-Z]/.test(g)) dom++; else rec++; });
+  const domPct=dom/ cells.length*100, recPct=rec/cells.length*100;
+  let pline='<div class="ratio"><b>Phenotypes:</b> '+
+    '<span class="pill">Dominant ('+letter.toUpperCase()+'_) - '+domPct+'%</span>'+
+    '<span class="pill">Recessive ('+letter+letter+') - '+recPct+'%</span></div>';
+  out.innerHTML=html+gline+pline;
+}
+function randomCross(){
+  const opts=['AA','Aa','aa'];
+  document.getElementById('p1geno').value=opts[Math.floor(Math.random()*3)];
+  document.getElementById('p2geno').value=opts[Math.floor(Math.random()*3)];
+  buildPunnett();
+}
+buildPunnett();
+
+/* ---------- notes autosave ---------- */
+let notes={};
+try{notes=JSON.parse(localStorage.getItem('bio189_notes')||'{}');}catch(e){notes={};}
+document.querySelectorAll('.notes').forEach(n=>{
+  const key=n.dataset.note, ta=n.querySelector('textarea'), saved=n.querySelector('.saved');
+  if(notes[key]) ta.value=notes[key];
+  let t;
+  ta.addEventListener('input',()=>{
+    notes[key]=ta.value;
+    try{localStorage.setItem('bio189_notes',JSON.stringify(notes));}catch(e){}
+    saved.classList.add('show');clearTimeout(t);t=setTimeout(()=>saved.classList.remove('show'),1200);
+  });
+});
+
+/* ---------- checklist autosave ---------- */
+let checks={};
+try{checks=JSON.parse(localStorage.getItem('bio189_check')||'{}');}catch(e){checks={};}
+document.querySelectorAll('#examChecklist input').forEach((c,i)=>{
+  if(checks[i]) c.checked=true;
+  c.addEventListener('change',()=>{checks[i]=c.checked;try{localStorage.setItem('bio189_check',JSON.stringify(checks));}catch(e){}});
+});
+</script>
+</body>
+</html>
